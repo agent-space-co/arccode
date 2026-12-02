@@ -715,8 +715,8 @@ mod tests {
         #[tokio::test]
         async fn test_batch_summarization_preserves_all_summaries() -> Result<()> {
             let _guard = env_lock::lock_env([
-                ("GOOSE_TOOL_PAIR_SUMMARIZATION", Some("true")),
-                ("GOOSE_TOOL_CALL_CUTOFF", Some("2")),
+                ("ARCCODE_TOOL_PAIR_SUMMARIZATION", Some("true")),
+                ("ARCCODE_TOOL_CALL_CUTOFF", Some("2")),
             ]);
 
             let temp_dir = tempfile::tempdir()?;

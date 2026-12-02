@@ -2867,7 +2867,7 @@ mod tests {
 
     #[tokio::test]
     async fn handoff_budget_honors_global_context_limit_override() {
-        let _guard = env_lock::lock_env([("GOOSE_CONTEXT_LIMIT", Some("64"))]);
+        let _guard = env_lock::lock_env([("ARCCODE_CONTEXT_LIMIT", Some("64"))]);
         let (provider, model) = test_provider();
         provider.context_size.store(200_000, Ordering::Relaxed);
         let messages = vec![
@@ -3053,7 +3053,7 @@ mod tests {
 
     #[tokio::test]
     async fn failed_handoff_send_consumes_the_claim() {
-        let _guard = env_lock::lock_env([("GOOSE_CONTEXT_LIMIT", None::<&str>)]);
+        let _guard = env_lock::lock_env([("ARCCODE_CONTEXT_LIMIT", None::<&str>)]);
         let (tx, rx) = mpsc::channel(1);
         drop(rx);
         let (provider, model) = test_provider_with_tx(Some(tx));
@@ -3874,7 +3874,7 @@ mod tests {
     /// current while the client shows the global.
     #[tokio::test]
     async fn apply_effort_if_changed_falls_back_to_the_global_default() {
-        let _guard = env_lock::lock_env([("GOOSE_THINKING_EFFORT", Some("high"))]);
+        let _guard = env_lock::lock_env([("ARCCODE_THINKING_EFFORT", Some("high"))]);
         let (tx, mut rx) = mpsc::channel(1);
         let provider =
             test_provider_with_effort(tx, Some(effort_capability(&["default", "high"], "default")));
@@ -3895,7 +3895,7 @@ mod tests {
     async fn apply_effort_if_changed_skips_unmapped_value() {
         // Unoffered by the capability below, so the global default never wins
         // and the test doesn't depend on the machine's configured value.
-        let _guard = env_lock::lock_env([("GOOSE_THINKING_EFFORT", Some("medium"))]);
+        let _guard = env_lock::lock_env([("ARCCODE_THINKING_EFFORT", Some("medium"))]);
         let (tx, mut rx) = mpsc::channel(1);
         let provider =
             test_provider_with_effort(tx, Some(effort_capability(&["default", "high"], "default")));
@@ -3923,7 +3923,7 @@ mod tests {
 
     #[tokio::test]
     async fn apply_effort_if_changed_skips_session_without_a_persisted_value() {
-        let _guard = env_lock::lock_env([("GOOSE_THINKING_EFFORT", Some("medium"))]);
+        let _guard = env_lock::lock_env([("ARCCODE_THINKING_EFFORT", Some("medium"))]);
         let (tx, mut rx) = mpsc::channel(1);
         let provider =
             test_provider_with_effort(tx, Some(effort_capability(&["default", "high"], "default")));

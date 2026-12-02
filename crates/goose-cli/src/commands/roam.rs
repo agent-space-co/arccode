@@ -45,14 +45,14 @@ fn peerbook_path() -> std::path::PathBuf {
     Paths::config_dir().join("roaming_peers.json")
 }
 
-/// Config key (or `GOOSE_ROAM_RELAYS` env) overriding the relay URLs the
+/// Config key (or `ARCCODE_ROAM_RELAYS` env) overriding the relay URLs the
 /// roaming endpoint uses. When unset, roaming uses the managed relays below —
 /// never iroh's shared public n0 relays.
-const CONFIG_ROAM_RELAYS_KEY: &str = "GOOSE_ROAM_RELAYS";
+const CONFIG_ROAM_RELAYS_KEY: &str = "ARCCODE_ROAM_RELAYS";
 /// Optional shared bearer token (secret) presented to every *explicitly
 /// configured* relay (for gated / `AccessConfig::Restricted` relays). Not
 /// applied to the default managed relays, which register open.
-const CONFIG_ROAM_RELAY_TOKEN_KEY: &str = "GOOSE_ROAM_RELAY_TOKEN";
+const CONFIG_ROAM_RELAY_TOKEN_KEY: &str = "ARCCODE_ROAM_RELAY_TOKEN";
 
 /// Default managed iroh relays — the same four dedicated relays mesh-llm uses
 /// (provisioned via services.iroh.computer on the `iroh.link` domain), one per
@@ -61,7 +61,7 @@ const CONFIG_ROAM_RELAY_TOKEN_KEY: &str = "GOOSE_ROAM_RELAY_TOKEN";
 /// header. We default to these rather than iroh's public n0 relays so roaming
 /// never depends on the shared, rate-limited, no-SLA public relays.
 ///
-/// Override with `GOOSE_ROAM_RELAYS` to point at other relays (e.g. a Block-run
+/// Override with `ARCCODE_ROAM_RELAYS` to point at other relays (e.g. a Block-run
 /// deployment).
 const DEFAULT_ROAM_RELAYS: &[&str] = &[
     "https://usw1-2.relay.michaelneale.mesh-llm.iroh.link./", // US West
@@ -72,11 +72,11 @@ const DEFAULT_ROAM_RELAYS: &[&str] = &[
 
 /// Resolve the relay settings for a roaming endpoint.
 ///
-/// Uses `GOOSE_ROAM_RELAYS` (env or config file) when set — optionally
-/// authenticated with the `GOOSE_ROAM_RELAY_TOKEN` secret applied to each —
+/// Uses `ARCCODE_ROAM_RELAYS` (env or config file) when set — optionally
+/// authenticated with the `ARCCODE_ROAM_RELAY_TOKEN` secret applied to each —
 /// otherwise the default managed relays. Never iroh's public n0 relays.
 ///
-/// Fails when `GOOSE_ROAM_RELAYS` is set but unreadable: a deployment that
+/// Fails when `ARCCODE_ROAM_RELAYS` is set but unreadable: a deployment that
 /// configured private relays must not silently fall back to the managed ones.
 pub(crate) fn resolve_relay_settings() -> Result<RelaySettings> {
     let config = Config::global();

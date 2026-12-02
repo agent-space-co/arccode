@@ -21,17 +21,17 @@ use tokio_util::sync::CancellationToken;
 const LIVE_VOICE_INPUT_MESSAGE_LIMIT: usize = 128;
 const LIVE_VOICE_INPUT_TOKEN_LIMIT: usize = 8_192;
 #[cfg(feature = "live-voice")]
-const LIVE_VOICE_ENABLED_CONFIG_KEY: &str = "GOOSE_LIVE_VOICE_ENABLED";
+const LIVE_VOICE_ENABLED_CONFIG_KEY: &str = "ARCCODE_LIVE_VOICE_ENABLED";
 #[cfg(feature = "live-voice")]
-const LIVE_VOICE_CONFIG_KEY: &str = "GOOSE_LIVE_VOICE";
+const LIVE_VOICE_CONFIG_KEY: &str = "ARCCODE_LIVE_VOICE";
 #[cfg(feature = "live-voice")]
-const LIVE_VOICE_ENDPOINT_CONFIG_KEY: &str = "GOOSE_LIVE_VOICE_ENDPOINT";
+const LIVE_VOICE_ENDPOINT_CONFIG_KEY: &str = "ARCCODE_LIVE_VOICE_ENDPOINT";
 #[cfg(feature = "live-voice")]
-const LIVE_VOICE_MODEL_CONFIG_KEY: &str = "GOOSE_LIVE_VOICE_MODEL";
+const LIVE_VOICE_MODEL_CONFIG_KEY: &str = "ARCCODE_LIVE_VOICE_MODEL";
 #[cfg(feature = "live-voice")]
-const LIVE_VOICE_API_KEY_CONFIG_KEY: &str = "GOOSE_LIVE_VOICE_API_KEY";
+const LIVE_VOICE_API_KEY_CONFIG_KEY: &str = "ARCCODE_LIVE_VOICE_API_KEY";
 #[cfg(feature = "live-voice")]
-const LIVE_VOICE_INSTRUCTIONS_CONFIG_KEY: &str = "GOOSE_LIVE_VOICE_INSTRUCTIONS";
+const LIVE_VOICE_INSTRUCTIONS_CONFIG_KEY: &str = "ARCCODE_LIVE_VOICE_INSTRUCTIONS";
 #[cfg(feature = "live-voice")]
 const DEFAULT_OPENAI_LIVE_VOICE: &str = "marin";
 

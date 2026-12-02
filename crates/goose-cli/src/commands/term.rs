@@ -118,8 +118,8 @@ def --wrapped @g [...args] { run-external "{goose_bin}" "term" "run" ...$args }{
     history_hook_template: Some(
         r#"
 
-if (($env | get -o GOOSE_NU_PREEXEC_INSTALLED | default false) != true) {
-    $env.GOOSE_NU_PREEXEC_INSTALLED = true
+if (($env | get -o ARCCODE_NU_PREEXEC_INSTALLED | default false) != true) {
+    $env.ARCCODE_NU_PREEXEC_INSTALLED = true
     $env.config.hooks.pre_execution = (
         $env.config.hooks.pre_execution
         | append {||
@@ -245,7 +245,7 @@ pub async fn handle_term_init(
 
     let goose_bin = std::env::current_exe()
         .map(|p| p.to_string_lossy().into_owned())
-        .unwrap_or_else(|_| "goose".to_string());
+        .unwrap_or_else(|_| "arccode".to_string());
 
     if include_history {
         eprintln!(
@@ -433,7 +433,7 @@ mod tests {
         assert!(script.contains("$env.AGENT_SESSION_ID = \"session-123\""));
         assert!(script.contains("def --wrapped @goose [...args]"));
         assert!(script.contains("def --wrapped @g [...args]"));
-        assert!(!script.contains("GOOSE_NU_PREEXEC_INSTALLED"));
+        assert!(!script.contains("ARCCODE_NU_PREEXEC_INSTALLED"));
         assert!(!script.contains("term log"));
     }
 
@@ -441,7 +441,7 @@ mod tests {
     fn render_term_init_script_includes_nushell_hooks_with_history() {
         let script = render_term_init_script(Shell::Nu, "session-123", "/tmp/goose", false, true);
 
-        assert!(script.contains("GOOSE_NU_PREEXEC_INSTALLED"));
+        assert!(script.contains("ARCCODE_NU_PREEXEC_INSTALLED"));
         assert!(script.contains("$env.config.hooks.pre_execution"));
         assert!(script.contains("job spawn { run-external \"/tmp/goose\" \"term\" \"log\" $line | complete | ignore } | ignore"));
         assert!(!script.contains("command_not_found = {|command_name|"));

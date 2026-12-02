@@ -564,7 +564,7 @@ timeout: 300",
             dir.path().join("secrets.yaml"),
         )
         .unwrap();
-        let key = "GOOSE_CLIENT_SECRET_from_another_process".to_string();
+        let key = "ARCCODE_CLIENT_SECRET_from_another_process".to_string();
         let config =
             ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::StreamableHttp {
                 name: "test".into(),

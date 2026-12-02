@@ -835,7 +835,7 @@ mod tests {
     #[test_case("catalog.schema.goose-glm-5-3" ; "glm 5.3")]
     #[test_case("catalog.schema.goose-kimi-k3" ; "kimi k3")]
     fn test_build_config_options_offers_always_on_effort_levels(model_name: &str) {
-        let _guard = env_lock::lock_env([("GOOSE_THINKING_EFFORT", None::<&str>)]);
+        let _guard = env_lock::lock_env([("ARCCODE_THINKING_EFFORT", None::<&str>)]);
         let mode_state = build_mode_state(GooseMode::Auto).unwrap();
         let model_state = model_selection(model_name, &[model_name]);
         let options = build_config_options(
@@ -874,7 +874,7 @@ mod tests {
     fn test_build_config_options_offers_catalog_effort_levels_for_zai(
         effort: Option<ThinkingEffort>,
     ) -> String {
-        let _guard = env_lock::lock_env([("GOOSE_THINKING_EFFORT", None::<&str>)]);
+        let _guard = env_lock::lock_env([("ARCCODE_THINKING_EFFORT", None::<&str>)]);
         let mode_state = build_mode_state(GooseMode::Auto).unwrap();
         let model_state = model_selection("glm-5.2", &["glm-5.2"]);
         let mut model_config = ModelConfig::new("glm-5.2").with_default_thinking_effort(effort);
@@ -993,7 +993,7 @@ mod tests {
     fn test_build_config_options_effort_current_value(persisted: Option<&str>) -> String {
         // Unoffered by the capability below, so the global default never wins
         // and the test doesn't depend on the machine's configured value.
-        let _guard = env_lock::lock_env([("GOOSE_THINKING_EFFORT", Some("medium"))]);
+        let _guard = env_lock::lock_env([("ARCCODE_THINKING_EFFORT", Some("medium"))]);
         let support = ThinkingEffortSupport::Options(effort_capability(
             &["default", "low", "high", "xhigh"],
             "low",
@@ -1004,7 +1004,7 @@ mod tests {
 
     #[test]
     fn test_build_config_options_effort_falls_back_to_the_global_default() {
-        let _guard = env_lock::lock_env([("GOOSE_THINKING_EFFORT", Some("high"))]);
+        let _guard = env_lock::lock_env([("ARCCODE_THINKING_EFFORT", Some("high"))]);
         let support =
             ThinkingEffortSupport::Options(effort_capability(&["default", "high"], "default"));
 

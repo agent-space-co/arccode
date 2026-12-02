@@ -9,7 +9,7 @@ use crate::recipe::Recipe;
 use crate::recipe::RECIPE_FILE_EXTENSIONS;
 use crate::skills::{create_source_file, write_source_file};
 
-const GOOSE_RECIPE_PATH_ENV_VAR: &str = "GOOSE_RECIPE_PATH";
+const ARCCODE_RECIPE_PATH_ENV_VAR: &str = "ARCCODE_RECIPE_PATH";
 
 pub fn get_recipe_library_dir(is_global: bool) -> PathBuf {
     if is_global {
@@ -22,7 +22,7 @@ pub fn get_recipe_library_dir(is_global: bool) -> PathBuf {
 fn local_recipe_dirs() -> Vec<PathBuf> {
     let mut local_dirs = vec![PathBuf::from(".")];
 
-    if let Ok(recipe_path_env) = env::var(GOOSE_RECIPE_PATH_ENV_VAR) {
+    if let Ok(recipe_path_env) = env::var(ARCCODE_RECIPE_PATH_ENV_VAR) {
         let path_separator = if cfg!(windows) { ';' } else { ':' };
         local_dirs.extend(recipe_path_env.split(path_separator).map(PathBuf::from));
     }

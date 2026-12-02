@@ -224,7 +224,7 @@ impl ProviderTestConfig {
 impl ProviderFixture {
     async fn setup(config: &ProviderTestConfig, mode: GooseMode) -> Result<Self> {
         let mut env_vars: Vec<(&'static str, Option<&str>)> =
-            vec![("GOOSE_MODE", Some(<&str>::from(mode)))];
+            vec![("ARCCODE_MODE", Some(<&str>::from(mode)))];
         for &var in config.clear_env {
             env_vars.push((var, None));
         }

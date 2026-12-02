@@ -26,7 +26,7 @@ fn write_secrets(config_dir: &std::path::Path, contents: &str) {
 #[serial]
 fn acp_catalog_and_custom_provider_methods_use_core_provider_store() {
     let _env = env_lock::lock_env([
-        ("GOOSE_DISABLE_KEYRING", Some("1")),
+        ("ARCCODE_DISABLE_KEYRING", Some("1")),
         ("XAI_API_KEY", None),
         ("XAI_HOST", None),
         ("CUSTOM_STARK_ACP_PROVIDER_API_KEY", None),
@@ -36,7 +36,7 @@ fn acp_catalog_and_custom_provider_methods_use_core_provider_store() {
         let config_dir = Paths::config_dir();
         write_config(
             &config_dir,
-            "GOOSE_MODEL: gpt-4o\nGOOSE_PROVIDER: openai\nGOOSE_DISABLE_KEYRING: true\nXAI_HOST: https://api.x.ai/v1\n",
+            "ARCCODE_MODEL: gpt-4o\nARCCODE_PROVIDER: openai\nARCCODE_DISABLE_KEYRING: true\nXAI_HOST: https://api.x.ai/v1\n",
         );
         write_secrets(&config_dir, "XAI_API_KEY: xai-configured-key\n");
         Config::global().invalidate_secrets_cache();

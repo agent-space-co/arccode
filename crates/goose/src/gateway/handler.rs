@@ -22,14 +22,14 @@ use super::{Gateway, GatewayConfig, IncomingMessage, OutgoingMessage, PairingSta
 /// Conservative default cap on tool-calling loops for gateway sessions.
 ///
 /// Chat platforms like Telegram favor short, snappy replies, so the gateway
-/// keeps a stricter default than the global `GOOSE_MAX_TURNS` ceiling.  Users
-/// can override this through `GOOSE_GATEWAY_MAX_TURNS` (gateway-specific) or
-/// `GOOSE_MAX_TURNS` (applies globally).
+/// keeps a stricter default than the global `ARCCODE_MAX_TURNS` ceiling.  Users
+/// can override this through `ARCCODE_GATEWAY_MAX_TURNS` (gateway-specific) or
+/// `ARCCODE_MAX_TURNS` (applies globally).
 const DEFAULT_GATEWAY_MAX_TURNS: u32 = 5;
 
 /// Resolve the max turns to use for a gateway session.
 ///
-/// Precedence: `GOOSE_GATEWAY_MAX_TURNS` -> `GOOSE_MAX_TURNS` ->
+/// Precedence: `ARCCODE_GATEWAY_MAX_TURNS` -> `ARCCODE_MAX_TURNS` ->
 /// `DEFAULT_GATEWAY_MAX_TURNS`.  Extracted as a pure function so the
 /// precedence rules can be unit-tested without touching the global config.
 fn resolve_gateway_max_turns(gateway_override: Option<u32>, global_max_turns: Option<u32>) -> u32 {
@@ -497,13 +497,13 @@ impl GatewayHandler {
         // LLM→tool round-trips the agent will stop and reply with
         // whatever it has.
         //
-        // Honors `GOOSE_GATEWAY_MAX_TURNS` (gateway-specific override) and
-        // `GOOSE_MAX_TURNS` (global), falling back to a conservative default
+        // Honors `ARCCODE_GATEWAY_MAX_TURNS` (gateway-specific override) and
+        // `ARCCODE_MAX_TURNS` (global), falling back to a conservative default
         // so the limit is configurable without editing the source.
         let config = Config::global();
         let max_turns = resolve_gateway_max_turns(
-            config.get_param::<u32>("GOOSE_GATEWAY_MAX_TURNS").ok(),
-            config.get_param::<u32>("GOOSE_MAX_TURNS").ok(),
+            config.get_param::<u32>("ARCCODE_GATEWAY_MAX_TURNS").ok(),
+            config.get_param::<u32>("ARCCODE_MAX_TURNS").ok(),
         );
 
         let session_config = SessionConfig {

@@ -29,7 +29,7 @@ pub enum RecipeSource {
     GitHub,
 }
 
-pub const GOOSE_RECIPE_GITHUB_REPO_CONFIG_KEY: &str = "GOOSE_RECIPE_GITHUB_REPO";
+pub const ARCCODE_RECIPE_GITHUB_REPO_CONFIG_KEY: &str = "ARCCODE_RECIPE_GITHUB_REPO";
 pub fn retrieve_recipe_from_github(
     recipe_name: &str,
     recipe_repo_full_name: &str,
@@ -305,7 +305,7 @@ fn discover_github_recipes(repo: &str) -> Result<Vec<RecipeInfo>> {
         .args(["api", &format!("repos/{}/contents", repo)])
         .set_no_window()
         .output()
-        .map_err(|e| anyhow!("Failed to fetch repository contents using 'gh api' command (executed when GOOSE_RECIPE_GITHUB_REPO is configured). This requires GitHub CLI (gh) to be installed and authenticated. Error: {}", e))?;
+        .map_err(|e| anyhow!("Failed to fetch repository contents using 'gh api' command (executed when ARCCODE_RECIPE_GITHUB_REPO is configured). This requires GitHub CLI (gh) to be installed and authenticated. Error: {}", e))?;
 
     if !output.status.success() {
         let error_msg = String::from_utf8_lossy(&output.stderr);
@@ -443,7 +443,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let root = tempfile::tempdir().unwrap();
-        let _guard = env_lock::lock_env([("GOOSE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
+        let _guard = env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
 
         let dir = github_recipes_dir().unwrap();
 
@@ -458,7 +458,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let root = tempfile::tempdir().unwrap();
-        let _guard = env_lock::lock_env([("GOOSE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
+        let _guard = env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
         let dir = Paths::in_state_dir("github_recipes");
         fs::create_dir_all(&dir).unwrap();
         fs::set_permissions(&dir, fs::Permissions::from_mode(0o777)).unwrap();

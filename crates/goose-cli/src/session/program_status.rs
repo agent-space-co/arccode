@@ -36,7 +36,7 @@ pub fn enable(text_output: bool) {
     REPORTER.lock().unwrap().enabled = text_output
         && std::io::stdout().is_terminal()
         && Config::global()
-            .get_param::<bool>("GOOSE_CLI_PROGRAM_STATUS")
+            .get_param::<bool>("ARCCODE_CLI_PROGRAM_STATUS")
             .unwrap_or(true);
 }
 

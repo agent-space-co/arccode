@@ -12,7 +12,7 @@ use wiremock::{
 async fn persisted_vision_declarations_control_registry_requests() {
     let root = tempfile::tempdir().unwrap();
     let root_path = root.path().to_str().unwrap();
-    let _guard = env_lock::lock_env([("GOOSE_PATH_ROOT", Some(root_path))]);
+    let _guard = env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(root_path))]);
 
     for endpoint in ["chat/completions", "responses"] {
         for (declared, configured, expected) in [
@@ -98,7 +98,7 @@ async fn persisted_vision_declarations_control_registry_requests() {
 async fn catalog_provider_id_resolves_vision_for_renamed_provider() {
     let root = tempfile::tempdir().unwrap();
     let root_path = root.path().to_str().unwrap();
-    let _guard = env_lock::lock_env([("GOOSE_PATH_ROOT", Some(root_path))]);
+    let _guard = env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(root_path))]);
 
     // Only catalogued as fireworks-ai/..., with image input.
     let model_name = "accounts/fireworks/models/deepseek-v4p1-flash";

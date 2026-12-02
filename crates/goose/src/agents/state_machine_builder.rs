@@ -74,7 +74,7 @@ pub(crate) fn context_relevance_provider(
 ) -> Option<Arc<dyn DecisionProvider>> {
     if provider.manages_own_context()
         || !config
-            .get_param::<bool>("GOOSE_CONTEXT_RELEVANCE_SHADOW")
+            .get_param::<bool>("ARCCODE_CONTEXT_RELEVANCE_SHADOW")
             .unwrap_or(false)
     {
         return None;
@@ -206,7 +206,7 @@ pub(crate) fn build_state_machine(
         Arc::new(
             SubagentOperation::new(Arc::new(subagent_runner)).with_max_concurrency(
                 Config::global()
-                    .get_param::<NonZeroUsize>("GOOSE_MAX_CONCURRENT_SUBAGENTS")
+                    .get_param::<NonZeroUsize>("ARCCODE_MAX_CONCURRENT_SUBAGENTS")
                     .unwrap_or(NonZeroUsize::new(5).unwrap()),
             ),
         ),

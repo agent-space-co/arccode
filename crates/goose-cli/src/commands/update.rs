@@ -28,37 +28,37 @@ fn asset_name() -> &'static str {
     }
     #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
     {
-        "goose-x86_64-apple-darwin.tar.bz2"
+        "arccode-x86_64-apple-darwin.tar.bz2"
     }
     #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
     {
-        "goose-x86_64-unknown-linux-gnu.tar.bz2"
+        "arccode-x86_64-unknown-linux-gnu.tar.bz2"
     }
     #[cfg(all(target_os = "linux", target_arch = "aarch64", target_env = "gnu"))]
     {
-        "goose-aarch64-unknown-linux-gnu.tar.bz2"
+        "arccode-aarch64-unknown-linux-gnu.tar.bz2"
     }
     #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "musl"))]
     {
-        "goose-x86_64-unknown-linux-musl.tar.bz2"
+        "arccode-x86_64-unknown-linux-musl.tar.bz2"
     }
     #[cfg(all(target_os = "linux", target_arch = "aarch64", target_env = "musl"))]
     {
-        "goose-aarch64-unknown-linux-musl.tar.bz2"
+        "arccode-aarch64-unknown-linux-musl.tar.bz2"
     }
     // RISC-V builds compile with this asset name, but update() rejects the
     // platform until release artifacts are published. See update() below.
     #[cfg(all(target_os = "linux", target_arch = "riscv64", target_env = "gnu"))]
     {
-        "goose-riscv64gc-unknown-linux-gnu.tar.bz2"
+        "arccode-riscv64gc-unknown-linux-gnu.tar.bz2"
     }
     #[cfg(all(target_os = "windows", target_arch = "x86_64", feature = "cuda"))]
     {
-        "goose-x86_64-pc-windows-msvc-cuda.zip"
+        "arccode-x86_64-pc-windows-msvc-cuda.zip"
     }
     #[cfg(all(target_os = "windows", target_arch = "x86_64", not(feature = "cuda")))]
     {
-        "goose-x86_64-pc-windows-msvc.zip"
+        "arccode-x86_64-pc-windows-msvc.zip"
     }
 }
 
@@ -66,11 +66,11 @@ fn asset_name() -> &'static str {
 fn binary_name() -> &'static str {
     #[cfg(target_os = "windows")]
     {
-        "goose.exe"
+        "arccode.exe"
     }
     #[cfg(not(target_os = "windows"))]
     {
-        "goose"
+        "arccode"
     }
 }
 
@@ -665,9 +665,9 @@ mod tests {
     fn test_binary_name() {
         let name = binary_name();
         #[cfg(target_os = "windows")]
-        assert_eq!(name, "goose.exe");
+        assert_eq!(name, "arccode.exe");
         #[cfg(not(target_os = "windows"))]
-        assert_eq!(name, "goose");
+        assert_eq!(name, "arccode");
     }
 
     #[test]
@@ -931,8 +931,8 @@ mod tests {
 
     #[test]
     fn test_validate_entry_path_accepts_safe_paths() {
-        assert!(validate_entry_path(Path::new("goose")).is_ok());
-        assert!(validate_entry_path(Path::new("goose-package/goose")).is_ok());
+        assert!(validate_entry_path(Path::new("arccode")).is_ok());
+        assert!(validate_entry_path(Path::new("arccode-package/arccode")).is_ok());
         assert!(validate_entry_path(Path::new("subdir/nested/file.txt")).is_ok());
     }
 

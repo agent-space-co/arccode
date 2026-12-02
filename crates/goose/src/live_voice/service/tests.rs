@@ -1207,11 +1207,11 @@ mod settings {
 
     const ENV: [(&str, Option<&str>); 6] = [
         ("OPENAI_API_KEY", None),
-        ("GOOSE_LIVE_VOICE_ENDPOINT", None),
-        ("GOOSE_LIVE_VOICE_MODEL", None),
-        ("GOOSE_LIVE_VOICE_API_KEY", None),
-        ("GOOSE_LIVE_VOICE", None),
-        ("GOOSE_LIVE_VOICE_INSTRUCTIONS", None),
+        ("ARCCODE_LIVE_VOICE_ENDPOINT", None),
+        ("ARCCODE_LIVE_VOICE_MODEL", None),
+        ("ARCCODE_LIVE_VOICE_API_KEY", None),
+        ("ARCCODE_LIVE_VOICE", None),
+        ("ARCCODE_LIVE_VOICE_INSTRUCTIONS", None),
     ];
     const ENDPOINT: &str = "http://192.0.2.10:8080/v1/live/sessions";
 
@@ -1231,11 +1231,11 @@ mod settings {
             let config = config(&directory);
             config.set_secret("OPENAI_API_KEY", &"openai-key").unwrap();
             config
-                .set_secret("GOOSE_LIVE_VOICE_API_KEY", &"voice-key")
+                .set_secret("ARCCODE_LIVE_VOICE_API_KEY", &"voice-key")
                 .unwrap();
             if let Some(endpoint) = endpoint {
                 config
-                    .set_param("GOOSE_LIVE_VOICE_ENDPOINT", endpoint)
+                    .set_param("ARCCODE_LIVE_VOICE_ENDPOINT", endpoint)
                     .unwrap();
             }
 
@@ -1256,7 +1256,7 @@ mod settings {
         let config = config(&directory);
         config.set_secret("OPENAI_API_KEY", &"openai-key").unwrap();
         config
-            .set_param("GOOSE_LIVE_VOICE_ENDPOINT", ENDPOINT)
+            .set_param("ARCCODE_LIVE_VOICE_ENDPOINT", ENDPOINT)
             .unwrap();
 
         assert_eq!(
@@ -1269,8 +1269,8 @@ mod settings {
     fn an_unreadable_endpoint_does_not_fall_back_to_openai() {
         let _env = env_lock::lock_env(ENV);
         for contents in [
-            format!("GOOSE_LIVE_VOICE_ENDPOINT: [{ENDPOINT}]\n"),
-            format!("GOOSE_LIVE_VOICE_ENDPOINT: {ENDPOINT}: [\n"),
+            format!("ARCCODE_LIVE_VOICE_ENDPOINT: [{ENDPOINT}]\n"),
+            format!("ARCCODE_LIVE_VOICE_ENDPOINT: {ENDPOINT}: [\n"),
         ] {
             let directory = TempDir::new().unwrap();
             let config = config(&directory);
@@ -1295,7 +1295,7 @@ mod settings {
         let config = config(&directory);
         config.set_secret("OPENAI_API_KEY", &"openai-key").unwrap();
         std::env::set_var(
-            "GOOSE_LIVE_VOICE_ENDPOINT",
+            "ARCCODE_LIVE_VOICE_ENDPOINT",
             std::ffi::OsStr::from_bytes(b"\xff\xfe"),
         );
 
@@ -1312,13 +1312,13 @@ mod settings {
         let config = config(&directory);
         config.set_secret("OPENAI_API_KEY", &"openai-key").unwrap();
         config
-            .set_secret("GOOSE_LIVE_VOICE_API_KEY", &"voice-key")
+            .set_secret("ARCCODE_LIVE_VOICE_API_KEY", &"voice-key")
             .unwrap();
         config
-            .set_param("GOOSE_LIVE_VOICE_ENDPOINT", ENDPOINT)
+            .set_param("ARCCODE_LIVE_VOICE_ENDPOINT", ENDPOINT)
             .unwrap();
         config
-            .set_param("GOOSE_LIVE_VOICE_MODEL", "custom-live-model")
+            .set_param("ARCCODE_LIVE_VOICE_MODEL", "custom-live-model")
             .unwrap();
 
         let settings = live_voice_settings(&config).unwrap();
@@ -1343,16 +1343,16 @@ mod settings {
         let config = config(&directory);
         config.set_secret("OPENAI_API_KEY", &"openai-key").unwrap();
         config
-            .set_secret("GOOSE_LIVE_VOICE_API_KEY", &"voice-key")
+            .set_secret("ARCCODE_LIVE_VOICE_API_KEY", &"voice-key")
             .unwrap();
         config
             .set_param(
-                "GOOSE_LIVE_VOICE_ENDPOINT",
+                "ARCCODE_LIVE_VOICE_ENDPOINT",
                 format!("{}/v1/live/sessions", server.uri()),
             )
             .unwrap();
         config
-            .set_param("GOOSE_LIVE_VOICE_MODEL", "custom-live-model")
+            .set_param("ARCCODE_LIVE_VOICE_MODEL", "custom-live-model")
             .unwrap();
 
         let start = live_voice_provider(&config)
@@ -1400,17 +1400,17 @@ mod settings {
             let directory = TempDir::new().unwrap();
             let config = config(&directory);
             config
-                .set_secret("GOOSE_LIVE_VOICE_API_KEY", &"voice-key")
+                .set_secret("ARCCODE_LIVE_VOICE_API_KEY", &"voice-key")
                 .unwrap();
             config
                 .set_param(
-                    "GOOSE_LIVE_VOICE_ENDPOINT",
+                    "ARCCODE_LIVE_VOICE_ENDPOINT",
                     format!("{}/v1/live/sessions", server.uri()),
                 )
                 .unwrap();
             if let Some(added) = added {
                 config
-                    .set_param("GOOSE_LIVE_VOICE_INSTRUCTIONS", added)
+                    .set_param("ARCCODE_LIVE_VOICE_INSTRUCTIONS", added)
                     .unwrap();
             }
 
@@ -1440,16 +1440,16 @@ mod settings {
         let agent = config(&directory);
         let setup = config(&directory);
         agent
-            .set_param("GOOSE_LIVE_VOICE_ENDPOINT", ENDPOINT)
+            .set_param("ARCCODE_LIVE_VOICE_ENDPOINT", ENDPOINT)
             .unwrap();
         agent
-            .set_secret("GOOSE_LIVE_VOICE_API_KEY", &"old-key")
+            .set_secret("ARCCODE_LIVE_VOICE_API_KEY", &"old-key")
             .unwrap();
         assert_eq!(live_voice_settings(&agent).unwrap().api_key, "old-key");
         let generation = agent.generation();
 
         setup
-            .set_secret("GOOSE_LIVE_VOICE_API_KEY", &"new-key")
+            .set_secret("ARCCODE_LIVE_VOICE_API_KEY", &"new-key")
             .unwrap();
 
         assert_eq!(live_voice_settings(&agent).unwrap().api_key, "new-key");

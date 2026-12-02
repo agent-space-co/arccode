@@ -66,13 +66,13 @@ async fn effective_trigger_and_agent_execution_follow_the_current_model() -> Res
     let temp_dir = tempfile::tempdir()?;
     let root = temp_dir.path().to_str().unwrap();
     let _env = env_lock::lock_env([
-        ("GOOSE_PATH_ROOT", Some(root)),
-        ("GOOSE_DISABLE_KEYRING", Some("1")),
-        ("GOOSE_AUTO_COMPACT_THRESHOLD", None),
-        ("GOOSE_AUTO_COMPACT_TOKEN_LIMIT", None),
-        ("GOOSE_CONTEXT_LIMIT", None),
-        ("GOOSE_TOOL_PAIR_SUMMARIZATION", Some("false")),
-        ("GOOSE_DISABLE_SESSION_NAMING", Some("true")),
+        ("ARCCODE_PATH_ROOT", Some(root)),
+        ("ARCCODE_DISABLE_KEYRING", Some("1")),
+        ("ARCCODE_AUTO_COMPACT_THRESHOLD", None),
+        ("ARCCODE_AUTO_COMPACT_TOKEN_LIMIT", None),
+        ("ARCCODE_CONTEXT_LIMIT", None),
+        ("ARCCODE_TOOL_PAIR_SUMMARIZATION", Some("false")),
+        ("ARCCODE_DISABLE_SESSION_NAMING", Some("true")),
     ]);
     let config = Config::global();
     assert_eq!(auto_compact_threshold(1_000_000), 0.225);
@@ -97,8 +97,8 @@ async fn effective_trigger_and_agent_execution_follow_the_current_model() -> Res
         (0.2, 225_000, 1_000_000, 200_000),
         (0.8, 900_000, 1_000_000, 800_000),
     ] {
-        config.set_param("GOOSE_AUTO_COMPACT_THRESHOLD", percentage)?;
-        config.set_param("GOOSE_AUTO_COMPACT_TOKEN_LIMIT", cap)?;
+        config.set_param("ARCCODE_AUTO_COMPACT_THRESHOLD", percentage)?;
+        config.set_param("ARCCODE_AUTO_COMPACT_TOKEN_LIMIT", cap)?;
         assert_eq!(
             auto_compact_threshold(context),
             percentage.min(cap as f64 / context as f64)
@@ -109,8 +109,8 @@ async fn effective_trigger_and_agent_execution_follow_the_current_model() -> Res
     }
 
     for disabled in [0.0, -0.1, 1.0] {
-        config.set_param("GOOSE_AUTO_COMPACT_THRESHOLD", disabled)?;
-        config.set_param("GOOSE_AUTO_COMPACT_TOKEN_LIMIT", 225_000)?;
+        config.set_param("ARCCODE_AUTO_COMPACT_THRESHOLD", disabled)?;
+        config.set_param("ARCCODE_AUTO_COMPACT_TOKEN_LIMIT", 225_000)?;
         for context in [1_000_000, 200_000] {
             assert_eq!(auto_compact_threshold(context), disabled);
             verify_reply(&services, &session.id, context, 900_000, false).await?;
