@@ -894,7 +894,7 @@ fn arguments_are_serialized_only_up_to_the_limit() {
 #[tokio::test]
 async fn opt_in_reports_setup_failures_and_skips_context_owning_providers() -> Result<()> {
     let _env = env_lock::lock_env([
-        ("GOOSE_CONTEXT_RELEVANCE_SHADOW", None::<&str>),
+        ("ARCCODE_CONTEXT_RELEVANCE_SHADOW", None::<&str>),
         ("TYPESAFE_API_KEY", None),
     ]);
     let (compacting, _api) = test_pipeline().await?;
@@ -910,7 +910,7 @@ async fn opt_in_reports_setup_failures_and_skips_context_owning_providers() -> R
     )?;
     assert!(context_relevance_provider(&config, compacting.provider()).is_none());
 
-    config.set_param("GOOSE_CONTEXT_RELEVANCE_SHADOW", true)?;
+    config.set_param("ARCCODE_CONTEXT_RELEVANCE_SHADOW", true)?;
     let unavailable = context_relevance_provider(&config, compacting.provider()).unwrap();
     let request = ContextRelevanceOperation::request(
         &Conversation::new_unvalidated([Message::user().with_text("goal")]),

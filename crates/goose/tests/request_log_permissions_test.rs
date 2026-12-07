@@ -48,7 +48,7 @@ fn request_logs(logs_dir: &Path) -> Vec<String> {
 
 fn with_path_root(test: impl FnOnce(&Path)) {
     let root = tempfile::tempdir().unwrap();
-    let _env = env_lock::lock_env([("GOOSE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
+    let _env = env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
     test(root.path());
 }
 

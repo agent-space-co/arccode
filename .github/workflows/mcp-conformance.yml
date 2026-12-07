@@ -43,7 +43,7 @@ jobs:
         with:
           name: mcp-conformance-binaries
           path: |
-            target/debug/goose
+            target/debug/arccode
             target/debug/mcp_conformance_driver
           if-no-files-found: error
 
@@ -80,11 +80,11 @@ jobs:
           path: target/debug
 
       - name: Restore Executable Permissions
-        run: chmod +x target/debug/goose target/debug/mcp_conformance_driver
+        run: chmod +x target/debug/arccode target/debug/mcp_conformance_driver
 
       - name: Run Conformance Suite
         env:
-          GOOSE_DISABLE_KEYRING: "1"
+          ARCCODE_DISABLE_KEYRING: "1"
         run: |
           source ./bin/activate-hermit
           just mcp-conformance "${{ matrix.spec-version }}" all "${{ matrix.conformance-version }}" false "${{ matrix.baseline }}"

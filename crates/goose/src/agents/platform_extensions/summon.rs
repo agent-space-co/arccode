@@ -258,7 +258,7 @@ pub fn discover_filesystem_sources(working_dir: &Path) -> Vec<SourceEntry> {
         working_dir.join(".agents/recipes"),
     ];
 
-    let global_recipe_dirs: Vec<PathBuf> = std::env::var("GOOSE_RECIPE_PATH")
+    let global_recipe_dirs: Vec<PathBuf> = std::env::var("ARCCODE_RECIPE_PATH")
         .ok()
         .into_iter()
         .flat_map(|p| {
@@ -510,7 +510,7 @@ impl SummonClient {
                 "max_turns": {
                     "type": "integer",
                     "minimum": 1,
-                    "description": "Maximum turns for this delegate. Overrides recipe settings.max_turns and GOOSE_SUBAGENT_MAX_TURNS."
+                    "description": "Maximum turns for this delegate. Overrides recipe settings.max_turns and ARCCODE_SUBAGENT_MAX_TURNS."
                 },
                 "context": {
                     "type": "string",
@@ -766,7 +766,7 @@ impl SummonClient {
                  • Current recipe's sub_recipes\n\
                  • .agents/recipes/, .agents/agents/ (project-level)\n\
                  • ~/.agents/agents/ (global)\n\
-                 • GOOSE_RECIPE_PATH directories",
+                 • ARCCODE_RECIPE_PATH directories",
             )]);
         }
 
@@ -1308,17 +1308,17 @@ impl SummonClient {
         provider_name: &str,
         provider_default_model: Option<&str>,
     ) -> Result<oi_kit_providers::model::ModelConfig, anyhow::Error> {
-        let env_model = std::env::var("GOOSE_SUBAGENT_MODEL").ok();
-        let env_provider = std::env::var("GOOSE_SUBAGENT_PROVIDER").ok();
+        let env_model = std::env::var("ARCCODE_SUBAGENT_MODEL").ok();
+        let env_provider = std::env::var("ARCCODE_SUBAGENT_PROVIDER").ok();
         let recipe_settings = recipe.settings.as_ref();
         let configured = Config::global().all_values().ok();
         let configured_provider = configured
             .as_ref()
-            .and_then(|values| values.get("GOOSE_SUBAGENT_PROVIDER"))
+            .and_then(|values| values.get("ARCCODE_SUBAGENT_PROVIDER"))
             .and_then(serde_json::Value::as_str);
         let configured_model = configured
             .as_ref()
-            .and_then(|values| values.get("GOOSE_SUBAGENT_MODEL"))
+            .and_then(|values| values.get("ARCCODE_SUBAGENT_MODEL"))
             .and_then(serde_json::Value::as_str);
         let matches_provider =
             |candidate: Option<&str>| candidate.is_none() || candidate == Some(provider_name);
@@ -1359,7 +1359,7 @@ impl SummonClient {
             })
             .ok_or_else(|| {
                 anyhow::anyhow!(
-                    "No model configured for provider '{}'; set GOOSE_SUBAGENT_MODEL",
+                    "No model configured for provider '{}'; set ARCCODE_SUBAGENT_MODEL",
                     provider_name
                 )
             })?;
@@ -1400,7 +1400,7 @@ impl SummonClient {
         recipe: &Recipe,
         session: &crate::session::Session,
     ) -> Result<(String, oi_kit_providers::model::ModelConfig)> {
-        let env_provider = std::env::var("GOOSE_SUBAGENT_PROVIDER").ok();
+        let env_provider = std::env::var("ARCCODE_SUBAGENT_PROVIDER").ok();
         let provider_name = recipe
             .settings
             .as_ref()
@@ -1409,7 +1409,7 @@ impl SummonClient {
             .or_else(|| params.provider.clone())
             .or_else(|| {
                 Config::global()
-                    .get_param::<String>("GOOSE_SUBAGENT_PROVIDER")
+                    .get_param::<String>("ARCCODE_SUBAGENT_PROVIDER")
                     .ok()
             })
             .or_else(|| session.provider_name.clone())
@@ -1434,7 +1434,7 @@ impl SummonClient {
         params
             .max_turns
             .or_else(|| recipe.settings.as_ref().and_then(|s| s.max_turns))
-            .or_else(|| config.get_param::<usize>("GOOSE_SUBAGENT_MAX_TURNS").ok())
+            .or_else(|| config.get_param::<usize>("ARCCODE_SUBAGENT_MAX_TURNS").ok())
             .unwrap_or_else(|| config.default_max_turns() as usize)
     }
 }
@@ -1564,8 +1564,8 @@ mod tests {
     #[serial]
     async fn delegate_extension_selection() -> Result<()> {
         let _env = env_lock::lock_env([
-            ("GOOSE_SUBAGENT_PROVIDER", Some("openai")),
-            ("GOOSE_SUBAGENT_MODEL", Some("test-model")),
+            ("ARCCODE_SUBAGENT_PROVIDER", Some("openai")),
+            ("ARCCODE_SUBAGENT_MODEL", Some("test-model")),
         ]);
         let client = SummonClient::new(create_test_context())?;
         let mut parent = session_with(oi_kit_providers::model::ModelConfig::new("test-model"));
@@ -2551,12 +2551,12 @@ You review code."#;
             Config::new_with_file_secrets(config_file.path(), secrets_file.path()).unwrap();
         fs::write(
             config_file.path(),
-            "GOOSE_SUBAGENT_MAX_TURNS: 7\nGOOSE_MAX_TURNS: 8\n",
+            "ARCCODE_SUBAGENT_MAX_TURNS: 7\nARCCODE_MAX_TURNS: 8\n",
         )
         .unwrap();
         let _env = env_lock::lock_env([
-            ("GOOSE_SUBAGENT_MAX_TURNS", Some("99")),
-            ("GOOSE_MAX_TURNS", Some("42")),
+            ("ARCCODE_SUBAGENT_MAX_TURNS", Some("99")),
+            ("ARCCODE_MAX_TURNS", Some("42")),
         ]);
 
         for (delegate_limit, recipe_limit, expected) in
@@ -2588,14 +2588,14 @@ You review code."#;
         let config =
             Config::new_with_file_secrets(config_file.path(), secrets_file.path()).unwrap();
         let _env = env_lock::lock_env([
-            ("GOOSE_SUBAGENT_MAX_TURNS", None::<&str>),
-            ("GOOSE_MAX_TURNS", None),
+            ("ARCCODE_SUBAGENT_MAX_TURNS", None::<&str>),
+            ("ARCCODE_MAX_TURNS", None),
         ]);
 
         for (contents, expected) in [
             ("", 1000),
-            ("GOOSE_MAX_TURNS: 42\n", 42),
-            ("GOOSE_SUBAGENT_MAX_TURNS: 7\nGOOSE_MAX_TURNS: 42\n", 7),
+            ("ARCCODE_MAX_TURNS: 42\n", 42),
+            ("ARCCODE_SUBAGENT_MAX_TURNS: 7\nARCCODE_MAX_TURNS: 42\n", 7),
         ] {
             fs::write(config_file.path(), contents).unwrap();
             assert_eq!(
@@ -2667,9 +2667,9 @@ You review code."#;
     #[serial]
     async fn test_resolve_model_config_applies_canonical_limits_to_overridden_model() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_MODEL", None::<&str>),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_MODEL", None::<&str>),
         ]);
 
         let parent = parent_config();
@@ -2688,9 +2688,9 @@ You review code."#;
     #[serial]
     async fn test_resolve_model_config_does_not_inherit_provider_specific_request_params() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_MODEL", None::<&str>),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_MODEL", None::<&str>),
         ]);
 
         // Parent session is a Claude model with anthropic_beta in request_params.
@@ -2719,9 +2719,9 @@ You review code."#;
     #[serial]
     async fn test_resolve_model_config_inherits_thinking_effort_on_override() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_MODEL", None::<&str>),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_MODEL", None::<&str>),
         ]);
 
         // Reasoning controls are model-family-agnostic and should be inherited,
@@ -2768,9 +2768,9 @@ You review code."#;
     #[serial]
     async fn test_resolve_model_config_env_var_overrides_params_model() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_MODEL", Some(OVERRIDE_MODEL)),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_MODEL", Some(OVERRIDE_MODEL)),
         ]);
 
         let client = SummonClient::new(create_test_context()).unwrap();
@@ -2789,7 +2789,7 @@ You review code."#;
             .expect("resolve_model_config");
         assert_eq!(
             result.model_name, OVERRIDE_MODEL,
-            "GOOSE_SUBAGENT_MODEL must take priority over params.model"
+            "ARCCODE_SUBAGENT_MODEL must take priority over params.model"
         );
     }
 
@@ -2797,9 +2797,9 @@ You review code."#;
     #[serial]
     async fn test_resolve_model_config_recipe_overrides_env_var() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_MODEL", Some(OVERRIDE_MODEL)),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_MODEL", Some(OVERRIDE_MODEL)),
         ]);
 
         let client = SummonClient::new(create_test_context()).unwrap();
@@ -2821,7 +2821,7 @@ You review code."#;
             .expect("resolve_model_config");
         assert_eq!(
             result.model_name, "recipe-model",
-            "recipe settings.goose_model must take priority over GOOSE_SUBAGENT_MODEL"
+            "recipe settings.goose_model must take priority over ARCCODE_SUBAGENT_MODEL"
         );
     }
 
@@ -2829,10 +2829,10 @@ You review code."#;
     #[serial]
     async fn test_resolve_provider_config_recipe_overrides_env_var() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_PROVIDER", Some("openai")),
-            ("GOOSE_SUBAGENT_MODEL", None::<&str>),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_PROVIDER", Some("openai")),
+            ("ARCCODE_SUBAGENT_MODEL", None::<&str>),
             ("ANTHROPIC_API_KEY", Some("test-key")),
         ]);
 
@@ -2854,7 +2854,7 @@ You review code."#;
             .expect("resolve_provider_config");
         assert_eq!(
             provider_name, PROVIDER,
-            "recipe settings.goose_provider must take priority over GOOSE_SUBAGENT_PROVIDER"
+            "recipe settings.goose_provider must take priority over ARCCODE_SUBAGENT_PROVIDER"
         );
     }
 
@@ -2862,10 +2862,10 @@ You review code."#;
     #[serial]
     async fn test_resolve_model_config_recipe_provider_rejects_env_model_of_other_provider() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_PROVIDER", Some("openai")),
-            ("GOOSE_SUBAGENT_MODEL", Some("gpt-5.2")),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_PROVIDER", Some("openai")),
+            ("ARCCODE_SUBAGENT_MODEL", Some("gpt-5.2")),
             ("ANTHROPIC_API_KEY", Some("test-key")),
         ]);
 
@@ -2893,10 +2893,10 @@ You review code."#;
     #[serial]
     async fn test_resolve_model_config_env_provider_uses_provider_default_model() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_PROVIDER", Some(PROVIDER)),
-            ("GOOSE_SUBAGENT_MODEL", None::<&str>),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_PROVIDER", Some(PROVIDER)),
+            ("ARCCODE_SUBAGENT_MODEL", None::<&str>),
             ("ANTHROPIC_API_KEY", Some("test-key")),
         ]);
 
@@ -2921,10 +2921,10 @@ You review code."#;
     #[serial]
     async fn test_resolve_model_config_env_provider_keeps_matching_params_model() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_PROVIDER", Some(PROVIDER)),
-            ("GOOSE_SUBAGENT_MODEL", None::<&str>),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_PROVIDER", Some(PROVIDER)),
+            ("ARCCODE_SUBAGENT_MODEL", None::<&str>),
             ("ANTHROPIC_API_KEY", Some("test-key")),
         ]);
 
@@ -2946,9 +2946,9 @@ You review code."#;
     #[serial]
     async fn test_resolve_model_config_dynamic_provider_requires_model() {
         let _env = env_lock::lock_env([
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_SUBAGENT_MODEL", None::<&str>),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_SUBAGENT_MODEL", None::<&str>),
         ]);
 
         let default_model = providers::get_from_registry("lmstudio")

@@ -851,7 +851,7 @@ async fn test_replayed_session(
     const TEST_WORKING_DIR: &str = "/tmp/goose_test";
     fs::create_dir_all(TEST_WORKING_DIR).ok();
 
-    let _env = env_lock::lock_env([("GOOSE_WORKING_DIR", Some(TEST_WORKING_DIR))]);
+    let _env = env_lock::lock_env([("ARCCODE_WORKING_DIR", Some(TEST_WORKING_DIR))]);
 
     // Setup test file for developer extension tests
     let test_file_path = "/tmp/goose_test/goose.txt";
@@ -867,7 +867,7 @@ async fn test_replayed_session(
     replay_file_path.push("mcp_replays");
     replay_file_path.push(&replay_file_name);
 
-    let mode = if env::var("GOOSE_RECORD_MCP").is_ok() {
+    let mode = if env::var("ARCCODE_RECORD_MCP").is_ok() {
         TestMode::Record
     } else {
         assert!(replay_file_path.exists(), "replay file doesn't exist");

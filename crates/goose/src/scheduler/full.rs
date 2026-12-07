@@ -1211,7 +1211,7 @@ mod tests {
     async fn validated_recipe_bytes_and_base_are_persisted_after_source_replacement() {
         let temp_dir = tempdir().unwrap();
         let _guard =
-            env_lock::lock_env([("GOOSE_PATH_ROOT", Some(temp_dir.path().to_str().unwrap()))]);
+            env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(temp_dir.path().to_str().unwrap()))]);
         let trusted_dir = temp_dir.path().join("trusted");
         let replacement_dir = temp_dir.path().join("replacement");
         fs::create_dir_all(&trusted_dir).unwrap();
@@ -1412,9 +1412,9 @@ mod tests {
     #[tokio::test]
     async fn test_job_runs_on_schedule() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_PROVIDER", Some("openai")),
-            ("GOOSE_MODEL", Some("gpt-4o")),
-            ("GOOSE_MODE", Some("approve")),
+            ("ARCCODE_PROVIDER", Some("openai")),
+            ("ARCCODE_MODEL", Some("gpt-4o")),
+            ("ARCCODE_MODE", Some("approve")),
             ("OPENAI_API_KEY", Some("fake-openai-no-keyring")),
             ("OPENAI_CUSTOM_HEADERS", Some("")),
         ]);
@@ -1481,8 +1481,8 @@ mod tests {
     #[tokio::test]
     async fn run_now_runs_on_the_attached_services_and_releases_the_session() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_PROVIDER", Some("openai")),
-            ("GOOSE_MODEL", Some("gpt-4o")),
+            ("ARCCODE_PROVIDER", Some("openai")),
+            ("ARCCODE_MODEL", Some("gpt-4o")),
             ("OPENAI_API_KEY", Some("fake-openai-no-keyring")),
             ("OPENAI_HOST", Some("http://127.0.0.1:9")),
             ("OPENAI_CUSTOM_HEADERS", Some("")),
@@ -1537,8 +1537,8 @@ mod tests {
     #[tokio::test]
     async fn test_scheduled_run_uses_recipe_model_settings() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_PROVIDER", Some("openai")),
-            ("GOOSE_MODEL", Some("gpt-4o")),
+            ("ARCCODE_PROVIDER", Some("openai")),
+            ("ARCCODE_MODEL", Some("gpt-4o")),
             ("OPENAI_API_KEY", Some("fake-openai-no-keyring")),
             ("OPENAI_HOST", Some("http://127.0.0.1:9")),
             ("OPENAI_CUSTOM_HEADERS", Some("")),
@@ -1607,8 +1607,8 @@ mod tests {
     #[tokio::test]
     async fn test_paused_job_does_not_run() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_PROVIDER", Some("openai")),
-            ("GOOSE_MODEL", Some("gpt-4o")),
+            ("ARCCODE_PROVIDER", Some("openai")),
+            ("ARCCODE_MODEL", Some("gpt-4o")),
             ("OPENAI_API_KEY", Some("fake-openai-no-keyring")),
             ("OPENAI_CUSTOM_HEADERS", Some("")),
         ]);

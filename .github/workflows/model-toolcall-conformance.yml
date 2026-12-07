@@ -53,9 +53,9 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           HOME: /tmp/goose-home
-          GOOSE_DISABLE_KEYRING: 1
+          ARCCODE_DISABLE_KEYRING: 1
           SKIP_BUILD: 1
-          GOOSE_BIN: ${{ github.workspace }}/target/debug/goose
+          ARCCODE_BIN: ${{ github.workspace }}/target/debug/arccode
         run: |
           mkdir -p /tmp/goose-home
           if [ -n "${{ inputs.models }}" ]; then

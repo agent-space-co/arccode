@@ -431,7 +431,7 @@ pub async fn start_test_acp_server(
         fs::write(
             &config_path,
             format!(
-                "GOOSE_MODEL: {current_model}\nGOOSE_PROVIDER: openai\nGOOSE_MODE: {}\nGOOSE_TOOL_PAIR_SUMMARIZATION: false\n",
+                "ARCCODE_MODEL: {current_model}\nARCCODE_PROVIDER: openai\nARCCODE_MODE: {}\nARCCODE_TOOL_PAIR_SUMMARIZATION: false\n",
                 goose_mode
             ),
         )
@@ -693,8 +693,8 @@ where
     F: Future<Output = ()> + Send + 'static,
 {
     let _guard = ACP_TEST_LOCK.lock().unwrap_or_else(|err| err.into_inner());
-    if std::env::var_os("GOOSE_PATH_ROOT").is_none() {
-        std::env::set_var("GOOSE_PATH_ROOT", ACP_CONFIG_ROOT.path());
+    if std::env::var_os("ARCCODE_PATH_ROOT").is_none() {
+        std::env::set_var("ARCCODE_PATH_ROOT", ACP_CONFIG_ROOT.path());
     }
     register_builtin_extensions(goose_mcp::BUILTIN_EXTENSIONS.clone());
 

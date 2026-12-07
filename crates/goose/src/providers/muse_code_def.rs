@@ -162,7 +162,7 @@ fn muse_cli_auth_path() -> PathBuf {
 fn muse_cli_keychain_token() -> Option<MuseToken> {
     #[cfg(feature = "system-keyring")]
     {
-        if std::env::var("MUSE_AUTH_PATH").is_ok() || std::env::var("GOOSE_DISABLE_KEYRING").is_ok()
+        if std::env::var("MUSE_AUTH_PATH").is_ok() || std::env::var("ARCCODE_DISABLE_KEYRING").is_ok()
         {
             return None;
         }
@@ -776,7 +776,7 @@ mod tests {
             .await;
 
         let _guard = env_lock::lock_env([
-            ("GOOSE_PATH_ROOT", None::<&str>),
+            ("ARCCODE_PATH_ROOT", None::<&str>),
             ("META_MODEL_API_KEY", None::<&str>),
             ("MUSE_CODE_HOST", None::<&str>),
             ("MUSE_CODE_AUTH_HOST", None::<&str>),
@@ -785,7 +785,7 @@ mod tests {
             ("XDG_CONFIG_HOME", None::<&str>),
         ]);
         let temp_dir = tempfile::tempdir().expect("tempdir should be created");
-        std::env::set_var("GOOSE_PATH_ROOT", temp_dir.path());
+        std::env::set_var("ARCCODE_PATH_ROOT", temp_dir.path());
         std::env::set_var("MUSE_CODE_HOST", server.uri());
         TokenCache::new()
             .save(&fresh_token("test-key"))
@@ -816,13 +816,13 @@ mod tests {
     async fn fetch_supported_models_does_not_authenticate_when_unconfigured() {
         let server = MockServer::start().await;
         let _guard = env_lock::lock_env([
-            ("GOOSE_PATH_ROOT", None::<&str>),
+            ("ARCCODE_PATH_ROOT", None::<&str>),
             ("MUSE_CODE_HOST", None::<&str>),
             ("MUSE_AUTH_PATH", None::<&str>),
             ("XDG_CONFIG_HOME", None::<&str>),
         ]);
         let temp_dir = tempfile::tempdir().expect("tempdir should be created");
-        std::env::set_var("GOOSE_PATH_ROOT", temp_dir.path());
+        std::env::set_var("ARCCODE_PATH_ROOT", temp_dir.path());
         std::env::set_var("MUSE_CODE_HOST", server.uri());
         std::env::set_var(
             "MUSE_AUTH_PATH",
@@ -874,7 +874,7 @@ mod tests {
             .await;
 
         let _guard = env_lock::lock_env([
-            ("GOOSE_PATH_ROOT", None::<&str>),
+            ("ARCCODE_PATH_ROOT", None::<&str>),
             ("MUSE_CODE_HOST", None::<&str>),
             ("MUSE_CODE_AUTH_HOST", None::<&str>),
             ("MUSE_CODE_CLIENT_ID", None::<&str>),
@@ -882,7 +882,7 @@ mod tests {
             ("XDG_CONFIG_HOME", None::<&str>),
         ]);
         let temp_dir = tempfile::tempdir().expect("tempdir should be created");
-        std::env::set_var("GOOSE_PATH_ROOT", temp_dir.path());
+        std::env::set_var("ARCCODE_PATH_ROOT", temp_dir.path());
         std::env::set_var("MUSE_CODE_HOST", server.uri());
         std::env::set_var("MUSE_CODE_AUTH_HOST", server.uri());
         std::env::set_var(
@@ -927,7 +927,7 @@ mod tests {
             .await;
 
         let _guard = env_lock::lock_env([
-            ("GOOSE_PATH_ROOT", None::<&str>),
+            ("ARCCODE_PATH_ROOT", None::<&str>),
             ("MUSE_CODE_HOST", None::<&str>),
             ("MUSE_CODE_AUTH_HOST", None::<&str>),
             ("MUSE_CODE_CLIENT_ID", None::<&str>),
@@ -935,7 +935,7 @@ mod tests {
             ("XDG_CONFIG_HOME", None::<&str>),
         ]);
         let temp_dir = tempfile::tempdir().expect("tempdir should be created");
-        std::env::set_var("GOOSE_PATH_ROOT", temp_dir.path());
+        std::env::set_var("ARCCODE_PATH_ROOT", temp_dir.path());
         std::env::set_var("MUSE_CODE_HOST", server.uri());
         std::env::set_var("MUSE_CODE_AUTH_HOST", server.uri());
         std::env::set_var(
@@ -975,7 +975,7 @@ mod tests {
             .await;
 
         let _guard = env_lock::lock_env([
-            ("GOOSE_PATH_ROOT", None::<&str>),
+            ("ARCCODE_PATH_ROOT", None::<&str>),
             ("MUSE_CODE_HOST", None::<&str>),
             ("MUSE_AUTH_PATH", None::<&str>),
             ("XDG_CONFIG_HOME", None::<&str>),
@@ -997,7 +997,7 @@ mod tests {
             .unwrap(),
         )
         .unwrap();
-        std::env::set_var("GOOSE_PATH_ROOT", temp_dir.path());
+        std::env::set_var("ARCCODE_PATH_ROOT", temp_dir.path());
         std::env::set_var("MUSE_CODE_HOST", server.uri());
         std::env::set_var("MUSE_AUTH_PATH", cli_path);
 
@@ -1039,14 +1039,14 @@ mod tests {
             .await;
 
         let _guard = env_lock::lock_env([
-            ("GOOSE_PATH_ROOT", None::<&str>),
+            ("ARCCODE_PATH_ROOT", None::<&str>),
             ("MUSE_CODE_HOST", None::<&str>),
             ("MUSE_CODE_AUTH_HOST", None::<&str>),
             ("MUSE_AUTH_PATH", None::<&str>),
             ("XDG_CONFIG_HOME", None::<&str>),
         ]);
         let temp_dir = tempfile::tempdir().expect("tempdir should be created");
-        std::env::set_var("GOOSE_PATH_ROOT", temp_dir.path());
+        std::env::set_var("ARCCODE_PATH_ROOT", temp_dir.path());
         std::env::set_var("MUSE_CODE_HOST", server.uri());
         std::env::set_var(
             "MUSE_AUTH_PATH",
@@ -1098,13 +1098,13 @@ mod tests {
     async fn expired_session_without_identity_token_requires_sign_in() {
         let server = MockServer::start().await;
         let _guard = env_lock::lock_env([
-            ("GOOSE_PATH_ROOT", None::<&str>),
+            ("ARCCODE_PATH_ROOT", None::<&str>),
             ("MUSE_CODE_HOST", None::<&str>),
             ("MUSE_AUTH_PATH", None::<&str>),
             ("XDG_CONFIG_HOME", None::<&str>),
         ]);
         let temp_dir = tempfile::tempdir().expect("tempdir should be created");
-        std::env::set_var("GOOSE_PATH_ROOT", temp_dir.path());
+        std::env::set_var("ARCCODE_PATH_ROOT", temp_dir.path());
         std::env::set_var("MUSE_CODE_HOST", server.uri());
         std::env::set_var(
             "MUSE_AUTH_PATH",
@@ -1168,7 +1168,7 @@ mod tests {
             .await;
 
         let _guard = env_lock::lock_env([
-            ("GOOSE_PATH_ROOT", None::<&str>),
+            ("ARCCODE_PATH_ROOT", None::<&str>),
             ("MUSE_CODE_HOST", None::<&str>),
             ("MUSE_CODE_AUTH_HOST", None::<&str>),
             ("MUSE_CODE_CLIENT_ID", None::<&str>),
@@ -1176,7 +1176,7 @@ mod tests {
             ("XDG_CONFIG_HOME", None::<&str>),
         ]);
         let temp_dir = tempfile::tempdir().expect("tempdir should be created");
-        std::env::set_var("GOOSE_PATH_ROOT", temp_dir.path());
+        std::env::set_var("ARCCODE_PATH_ROOT", temp_dir.path());
         std::env::set_var("MUSE_CODE_HOST", server.uri());
         std::env::set_var("MUSE_CODE_AUTH_HOST", server.uri());
         std::env::set_var(

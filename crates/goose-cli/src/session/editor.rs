@@ -11,7 +11,7 @@ use tempfile::Builder;
 use tempfile::NamedTempFile;
 
 /// Resolve the editor command from config and environment variables.
-/// Checks GOOSE_PROMPT_EDITOR, then $VISUAL, then $EDITOR.
+/// Checks ARCCODE_PROMPT_EDITOR, then $VISUAL, then $EDITOR.
 pub fn resolve_editor_command() -> Option<String> {
     let config = Config::global();
     let config_editor = config.get_goose_prompt_editor().ok().flatten();

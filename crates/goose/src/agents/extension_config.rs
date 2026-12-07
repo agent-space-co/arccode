@@ -11,7 +11,7 @@ use std::sync::{LazyLock, Mutex};
 pub const DEFAULT_EXTENSION: &str = "developer";
 pub const DEFAULT_DISPLAY_NAME: &str = "Developer";
 
-const CLIENT_SECRET_PREFIX: &str = "GOOSE_CLIENT_SECRET_";
+const CLIENT_SECRET_PREFIX: &str = "ARCCODE_CLIENT_SECRET_";
 
 static CLIENT_SECRETS: LazyLock<Mutex<HashMap<String, String>>> = LazyLock::new(Default::default);
 

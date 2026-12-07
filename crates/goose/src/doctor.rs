@@ -205,7 +205,7 @@ async fn try_other_models(
     let entry = providers::get_from_registry(provider_name).await.ok()?;
     let temp = entry.create_with_default_model(vec![]).await.ok()?;
     let toolshim = Config::global()
-        .get_param::<bool>("GOOSE_TOOLSHIM")
+        .get_param::<bool>("ARCCODE_TOOLSHIM")
         .unwrap_or(false);
     let models = temp.fetch_recommended_models(toolshim).await.ok()?;
 

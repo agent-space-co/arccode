@@ -107,7 +107,7 @@ pub fn client_context(
         .unwrap_or_else(|| platform.to_string());
     ClientContext {
         name,
-        version: std::env::var("GOOSE_MCP_CLIENT_VERSION")
+        version: std::env::var("ARCCODE_MCP_CLIENT_VERSION")
             .unwrap_or_else(|_| env!("CARGO_PKG_VERSION").to_string()),
         capabilities: GooseMcpClientCapabilities {
             mcpui,
@@ -161,7 +161,7 @@ impl ExtensionHost<ExtensionConfig> for GooseExtensionHost {
     }
 
     fn default_working_dir(&self) -> PathBuf {
-        std::env::var("GOOSE_WORKING_DIR")
+        std::env::var("ARCCODE_WORKING_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|_| std::env::current_dir().unwrap_or_default())
     }

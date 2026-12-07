@@ -2,7 +2,7 @@ use super::StateMachineServices;
 
 pub fn slash_commands_enabled() -> bool {
     crate::config::Config::global()
-        .get_param::<bool>("GOOSE_SLASH_COMMANDS_ENABLED")
+        .get_param::<bool>("ARCCODE_SLASH_COMMANDS_ENABLED")
         .unwrap_or(true)
 }
 
