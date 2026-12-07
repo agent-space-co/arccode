@@ -443,7 +443,8 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let root = tempfile::tempdir().unwrap();
-        let _guard = env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
+        let _guard =
+            env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
 
         let dir = github_recipes_dir().unwrap();
 
@@ -458,7 +459,8 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let root = tempfile::tempdir().unwrap();
-        let _guard = env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
+        let _guard =
+            env_lock::lock_env([("ARCCODE_PATH_ROOT", Some(root.path().to_str().unwrap()))]);
         let dir = Paths::in_state_dir("github_recipes");
         fs::create_dir_all(&dir).unwrap();
         fs::set_permissions(&dir, fs::Permissions::from_mode(0o777)).unwrap();

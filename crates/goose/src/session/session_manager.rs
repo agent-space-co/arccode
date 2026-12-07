@@ -2866,7 +2866,7 @@ impl SessionStorage {
                 import.working_dir.clone(),
                 import.name.clone(),
                 session_type_override.unwrap_or(import.session_type),
-                config.get_goose_mode().unwrap_or_default(),
+                config.get_arccode_mode().unwrap_or_default(),
             )
             .await?;
 
@@ -5228,7 +5228,7 @@ mod tests {
     #[tokio::test]
     async fn test_import_session_uses_local_runtime_settings() {
         let config = Config::global();
-        let local_mode = config.get_goose_mode().unwrap_or_default();
+        let local_mode = config.get_arccode_mode().unwrap_or_default();
         let shared_mode = if local_mode == GooseMode::Auto {
             GooseMode::Approve
         } else {

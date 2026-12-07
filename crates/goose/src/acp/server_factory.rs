@@ -72,7 +72,7 @@ impl AcpServer {
                     session_manager,
                     self.config.config_dir.clone(),
                     crate::config::Config::global()
-                        .get_goose_disable_session_naming()
+                        .get_arccode_disable_session_naming()
                         .unwrap_or(false),
                     self.config.goose_platform.clone(),
                 );

@@ -627,7 +627,8 @@ async fn configure_session_prompts(
             .await?;
     }
 
-    let system_prompt_file: Option<String> = config.get_param("ARCCODE_SYSTEM_PROMPT_FILE_PATH").ok();
+    let system_prompt_file: Option<String> =
+        config.get_param("ARCCODE_SYSTEM_PROMPT_FILE_PATH").ok();
     if let Some(ref path) = system_prompt_file {
         let override_prompt = std::fs::read_to_string(path).unwrap_or_else(|e| {
             output::render_error(&format!(
@@ -704,7 +705,7 @@ pub async fn try_build_session(session_config: SessionBuilderConfig) -> anyhow::
     let session_id = resolve_session_id(
         &session_config,
         &session_manager,
-        config.get_goose_mode().unwrap_or_default(),
+        config.get_arccode_mode().unwrap_or_default(),
     )
     .await;
 
@@ -829,7 +830,7 @@ pub async fn try_build_session(session_config: SessionBuilderConfig) -> anyhow::
         });
 
     services
-        .update_goose_mode(config.get_goose_mode().unwrap_or_default(), &session_id)
+        .update_goose_mode(config.get_arccode_mode().unwrap_or_default(), &session_id)
         .await
         .unwrap_or_else(|e| {
             output::render_error(&format!("Failed to set session mode: {}", e));
@@ -1211,7 +1212,9 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
         config.set_param("ARCCODE_PROVIDER", "openai").unwrap();
-        config.set_param("ARCCODE_MODEL", "my-custom-model").unwrap();
+        config
+            .set_param("ARCCODE_MODEL", "my-custom-model")
+            .unwrap();
 
         let resolved = resolve_provider_and_model(
             &SessionBuilderConfig {
@@ -1305,7 +1308,9 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
         config.set_param("ARCCODE_PROVIDER", "openai").unwrap();
-        config.set_param("ARCCODE_MODEL", "configured-model").unwrap();
+        config
+            .set_param("ARCCODE_MODEL", "configured-model")
+            .unwrap();
         let recipe = serde_json::from_value(serde_json::json!({
             "version": "1.0.0",
             "title": "test recipe",

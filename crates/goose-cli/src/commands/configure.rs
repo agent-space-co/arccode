@@ -290,7 +290,7 @@ fn configure_first_time_goose_mode(
     config: &Config,
     select: impl FnOnce() -> anyhow::Result<GooseMode>,
 ) -> anyhow::Result<()> {
-    if !matches!(config.get_goose_mode(), Err(ConfigError::NotFound(_))) {
+    if !matches!(config.get_arccode_mode(), Err(ConfigError::NotFound(_))) {
         return Ok(());
     }
 
@@ -301,7 +301,7 @@ fn configure_first_time_goose_mode(
          Auto is the default. You can change it later in 'goose configure' > goose settings.",
     );
     let mode = select()?;
-    config.set_goose_mode(mode)?;
+    config.set_arccode_mode(mode)?;
     cliclack::outro(goose_mode_saved_message(mode))?;
     Ok(())
 }
@@ -1548,7 +1548,7 @@ pub fn configure_goose_mode_dialog() -> anyhow::Result<()> {
     }
 
     let mode = select_goose_mode()?;
-    config.set_goose_mode(mode)?;
+    config.set_arccode_mode(mode)?;
     cliclack::outro(goose_mode_saved_message(mode))?;
     Ok(())
 }
@@ -1659,7 +1659,9 @@ pub fn configure_keyring_dialog() -> anyhow::Result<()> {
         );
     }
 
-    let currently_disabled = config.get_param::<String>("ARCCODE_DISABLE_KEYRING").is_ok();
+    let currently_disabled = config
+        .get_param::<String>("ARCCODE_DISABLE_KEYRING")
+        .is_ok();
 
     let current_status = if currently_disabled {
         "Disabled (using file-based storage)"
@@ -1789,7 +1791,7 @@ pub async fn configure_tool_permissions_dialog() -> anyhow::Result<()> {
             std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from(".")),
             "Tool Permission Configuration".to_string(),
             SessionType::Hidden,
-            config.get_goose_mode().unwrap_or_default(),
+            config.get_arccode_mode().unwrap_or_default(),
         )
         .await?;
 
@@ -2449,7 +2451,7 @@ mod tests {
         configure_first_time_goose_mode(&config, || Ok(GooseMode::Approve)).unwrap();
 
         assert_eq!(
-            test_config(&temp_dir).get_goose_mode().unwrap(),
+            test_config(&temp_dir).get_arccode_mode().unwrap(),
             GooseMode::Approve
         );
     }
@@ -2470,11 +2472,11 @@ mod tests {
         let _guard = env_lock::lock_env([("ARCCODE_MODE", None::<&str>)]);
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
-        config.set_goose_mode(GooseMode::SmartApprove).unwrap();
+        config.set_arccode_mode(GooseMode::SmartApprove).unwrap();
 
         configure_first_time_goose_mode(&config, no_prompt).unwrap();
 
-        assert_eq!(config.get_goose_mode().unwrap(), GooseMode::SmartApprove);
+        assert_eq!(config.get_arccode_mode().unwrap(), GooseMode::SmartApprove);
     }
 
     #[test]

@@ -16,9 +16,9 @@ pub fn preview(extension: &TransportConfig) -> String {
 pub async fn install(config: &Config, extensions: &[TransportConfig]) -> Result<()> {
     ensure!(!extensions.is_empty(), "no MCP extensions selected");
     let policy = match std::env::var_os("ARCCODE_ALLOWLIST") {
-        Some(location) => {
-            Some(Allowlist::fetch(location.to_str().context("invalid ARCCODE_ALLOWLIST URL")?).await?)
-        }
+        Some(location) => Some(
+            Allowlist::fetch(location.to_str().context("invalid ARCCODE_ALLOWLIST URL")?).await?,
+        ),
         None => None,
     };
     install_with_policy(config, extensions, policy.as_ref())

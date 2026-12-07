@@ -299,7 +299,7 @@ impl StateMachineServicesConfig {
             PermissionManager::instance(),
             None,
             Config::global()
-                .get_goose_disable_session_naming()
+                .get_arccode_disable_session_naming()
                 .unwrap_or(false),
             GoosePlatform::GooseCli,
         )
@@ -322,7 +322,7 @@ impl StateMachineServicesConfig {
             mcp_protocol_version: None,
             providers: Arc::default(),
             max_sessions: Config::global()
-                .get_goose_max_active_agents()
+                .get_arccode_max_active_agents()
                 .unwrap_or(DEFAULT_MAX_SESSIONS),
             turn_settings: None,
             hooks: None,

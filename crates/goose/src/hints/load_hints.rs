@@ -329,7 +329,11 @@ mod tests {
 
         fs::write(dir.path().join(ARCCODE_HINTS_FILENAME), "Test hint content").unwrap();
         let gitignore = create_dummy_gitignore();
-        let hints = load_hint_files(dir.path(), &[ARCCODE_HINTS_FILENAME.to_string()], &gitignore);
+        let hints = load_hint_files(
+            dir.path(),
+            &[ARCCODE_HINTS_FILENAME.to_string()],
+            &gitignore,
+        );
 
         assert!(hints.contains("Test hint content"));
     }
@@ -431,7 +435,11 @@ mod tests {
         let dir = TempDir::new().unwrap();
 
         let gitignore = create_dummy_gitignore();
-        let hints = load_hint_files(dir.path(), &[ARCCODE_HINTS_FILENAME.to_string()], &gitignore);
+        let hints = load_hint_files(
+            dir.path(),
+            &[ARCCODE_HINTS_FILENAME.to_string()],
+            &gitignore,
+        );
 
         assert!(!hints.contains("Project Hints"));
     }
@@ -642,7 +650,11 @@ Additional instructions here."#;
         let root_hints_content = r#"Project root hints
 @docs/api.md
 Root level instructions"#;
-        fs::write(project_root.join(ARCCODE_HINTS_FILENAME), root_hints_content).unwrap();
+        fs::write(
+            project_root.join(ARCCODE_HINTS_FILENAME),
+            root_hints_content,
+        )
+        .unwrap();
 
         let nested_hints_content = r#"Nested directory hints
 @local_file.md
