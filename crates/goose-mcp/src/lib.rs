@@ -4,6 +4,7 @@ use once_cell::sync::Lazy;
     feature = "autovisualiser",
     feature = "computer-controller",
     feature = "memory-server",
+    feature = "recon-server",
     feature = "tutorial-server"
 ))]
 use rmcp::{ServerHandler, ServiceExt};
@@ -25,6 +26,7 @@ pub mod computercontroller;
     feature = "autovisualiser",
     feature = "computer-controller",
     feature = "memory-server",
+    feature = "recon-server",
     feature = "tutorial-server"
 ))]
 pub mod mcp_server_runner;
@@ -32,6 +34,8 @@ pub mod mcp_server_runner;
 mod memory;
 #[cfg(all(target_os = "macos", feature = "computer-controller"))]
 pub mod peekaboo;
+#[cfg(feature = "recon-server")]
+pub mod recon;
 #[cfg(feature = "computer-controller")]
 pub mod subprocess;
 #[cfg(feature = "tutorial-server")]
@@ -43,6 +47,8 @@ pub use autovisualiser::AutoVisualiserRouter;
 pub use computercontroller::ComputerControllerServer;
 #[cfg(feature = "memory-server")]
 pub use memory::MemoryServer;
+#[cfg(feature = "recon-server")]
+pub use recon::ReconServer;
 #[cfg(feature = "tutorial-server")]
 pub use tutorial::TutorialServer;
 
@@ -52,6 +58,7 @@ pub type SpawnServerFn = fn(tokio::io::DuplexStream, tokio::io::DuplexStream);
     feature = "autovisualiser",
     feature = "computer-controller",
     feature = "memory-server",
+    feature = "recon-server",
     feature = "tutorial-server"
 ))]
 fn spawn_and_serve<S>(
@@ -75,6 +82,7 @@ fn spawn_and_serve<S>(
     feature = "autovisualiser",
     feature = "computer-controller",
     feature = "memory-server",
+    feature = "recon-server",
     feature = "tutorial-server"
 ))]
 macro_rules! builtin {
@@ -95,6 +103,8 @@ pub static BUILTIN_EXTENSIONS: Lazy<HashMap<&'static str, SpawnServerFn>> = Lazy
     extensions.extend([builtin!(computercontroller, ComputerControllerServer)]);
     #[cfg(feature = "memory-server")]
     extensions.extend([builtin!(memory, MemoryServer)]);
+    #[cfg(feature = "recon-server")]
+    extensions.extend([builtin!(recon, ReconServer)]);
     #[cfg(feature = "tutorial-server")]
     extensions.extend([builtin!(tutorial, TutorialServer)]);
     extensions

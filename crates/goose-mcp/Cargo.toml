@@ -20,7 +20,8 @@ computer-controller = ["dep:lopdf", "dep:docx-rs", "dep:image", "dep:umya-spread
 document-tools = ["computer-controller"]
 memory-server = []
 tutorial-server = ["dep:include_dir"]
-bundled-mcp = ["autovisualiser", "computer-controller", "document-tools", "memory-server", "tutorial-server"]
+recon-server = ["dep:reqwest"]
+bundled-mcp = ["autovisualiser", "computer-controller", "document-tools", "memory-server", "tutorial-server", "recon-server"]
 
 [dependencies]
 rmcp = { workspace = true, features = ["server", "client", "transport-io", "macros"] }
@@ -45,6 +46,7 @@ image = { version = "0.24.4", default-features = false, features = ["bmp", "dds"
 umya-spreadsheet = { version = "3", default-features = false, optional = true }
 shell-words = { workspace = true }
 process-wrap = { version = "9", default-features = false, features = ["std", "process-session"] }
+reqwest = { workspace = true, features = ["json"], optional = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
