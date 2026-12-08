@@ -4252,6 +4252,7 @@ dependencies = [
  "lopdf",
  "once_cell",
  "process-wrap 9.1.0",
+ "reqwest",
  "rmcp",
  "schemars 1.2.3",
  "serde",
