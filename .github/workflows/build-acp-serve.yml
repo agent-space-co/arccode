@@ -1,0 +1,42 @@
+name: "Build ArcCode ACP Serve Binary"
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or SHA to build"
+        required: false
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-serve:
+    name: Build arccode with acp-http (Linux x86_64)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: acp-http
+
+      - name: Build
+        run: cargo build --release --features acp-http -p goose-cli --bin arccode
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: arccode-serve-binary
+          path: target/release/arccode
+          retention-days: 7
