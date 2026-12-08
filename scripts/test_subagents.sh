@@ -37,7 +37,7 @@ else
 fi
 
 SCRIPT_DIR=$(pwd)
-GOOSE_BIN="$SCRIPT_DIR/target/debug/goose"
+GOOSE_BIN="$SCRIPT_DIR/target/debug/arccode"
 export PATH="$SCRIPT_DIR/target/debug:$PATH"
 
 export GOOSE_PROVIDER="${GOOSE_PROVIDER:-anthropic}"
