@@ -1,9 +1,14 @@
 #!/bin/bash
 set -e
 
+if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -z "${OPENAI_API_KEY:-}" ]; then
+  echo "No API key configured (ANTHROPIC_API_KEY / OPENAI_API_KEY) — skipping MCP tests"
+  exit 0
+fi
+
 if [ -z "$SKIP_BUILD" ]; then
-  echo "Building goose..."
-  cargo build --bin goose
+  echo "Building arccode..."
+  cargo build --bin arccode
   echo ""
 else
   echo "Skipping build (SKIP_BUILD is set)..."
@@ -13,8 +18,8 @@ fi
 SCRIPT_DIR=$(pwd)
 GOOSE_BIN="$SCRIPT_DIR/target/debug/arccode"
 
-TEST_PROVIDER=${GOOSE_PROVIDER:-anthropic}
-TEST_MODEL=${GOOSE_MODEL:-claude-haiku-5-5}
+TEST_PROVIDER=${ARCCODE_PROVIDER:-anthropic}
+TEST_MODEL=${ARCCODE_MODEL:-claude-haiku-5-5}
 
 RESULTS=()
 
@@ -53,7 +58,7 @@ extensions:
 EOF
 
 TMPFILE=$(mktemp)
-(cd "$TESTDIR" && GOOSE_PROVIDER="$TEST_PROVIDER" GOOSE_MODEL="$TEST_MODEL" \
+(cd "$TESTDIR" && ARCCODE_PROVIDER="$TEST_PROVIDER" ARCCODE_MODEL="$TEST_MODEL" \
     "$GOOSE_BIN" run --recipe recipe.yaml 2>&1) | tee "$TMPFILE"
 
 if grep -qE "(add \| test_mcp)|(▸.*add.*test_mcp)" "$TMPFILE" && grep -q "100" "$TMPFILE"; then
