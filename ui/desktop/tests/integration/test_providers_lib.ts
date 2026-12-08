@@ -145,7 +145,7 @@ function getProviders(): ProviderConfig[] {
       provider: 'claude-code',
       models: ['default'],
       agentic: true,
-      available: () => hasCmd('claude'),
+      available: () => hasCmd('claude') && hasEnv('ANTHROPIC_API_KEY'),
     },
     {
       provider: 'cursor-agent',
@@ -209,14 +209,14 @@ function shouldSkipProvider(provider: string): boolean {
 
 export function buildGoose(): string {
   if (!process.env.SKIP_BUILD) {
-    console.error('Building goose...');
-    execSync('cargo build --bin goose', { stdio: 'inherit' });
+    console.error('Building arccode...');
+    execSync('cargo build --bin arccode', { stdio: 'inherit' });
     console.error('');
   } else {
     console.error('Skipping build (SKIP_BUILD is set)...');
     console.error('');
   }
-  return path.resolve(process.cwd(), '..', '..', 'target/debug/goose');
+  return path.resolve(process.cwd(), '..', '..', 'target/debug/arccode');
 }
 
 // ---------------------------------------------------------------------------
