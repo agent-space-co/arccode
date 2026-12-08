@@ -594,7 +594,7 @@ impl AcpServerConnection {
                             );
                             assert_eq!(
                                 resp.agent_info.as_ref().map(|info| info.name.as_str()),
-                                Some("goose"),
+                                Some("arccode"),
                                 "initialize response must identify the agent"
                             );
                             assert!(

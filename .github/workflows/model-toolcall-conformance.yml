@@ -47,7 +47,7 @@ jobs:
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
 
       - name: Build Binary
-        run: cargo build --bin goose
+        run: cargo build --bin arccode
 
       - name: Run OpenRouter Tool Call Sweep
         env:
