@@ -652,9 +652,9 @@ async fn scheduler_is_advertised_only_when_configured_and_manages_jobs() -> Resu
 
     let host = api.uri();
     let _guard = env_lock::lock_env([
-        ("GOOSE_PROVIDER", Some("openai")),
+        ("ARCCODE_PROVIDER", Some("openai")),
         ("OPENAI_BASE_PATH", Some("chat/completions")),
-        ("GOOSE_MODEL", Some("gpt-4o")),
+        ("ARCCODE_MODEL", Some("gpt-4o")),
         ("OPENAI_API_KEY", Some("fake-openai-no-keyring")),
         ("OPENAI_HOST", Some(host.as_str())),
         ("OPENAI_CUSTOM_HEADERS", Some("")),
@@ -733,9 +733,9 @@ async fn scheduled_run_attaches_recipe_to_session_before_inference() -> Result<(
         .hold_reply("done");
     let host = api.uri();
     let _guard = env_lock::lock_env([
-        ("GOOSE_PROVIDER", Some("openai")),
+        ("ARCCODE_PROVIDER", Some("openai")),
         ("OPENAI_BASE_PATH", Some("chat/completions")),
-        ("GOOSE_MODEL", Some("gpt-4o")),
+        ("ARCCODE_MODEL", Some("gpt-4o")),
         ("OPENAI_API_KEY", Some("fake-openai-no-keyring")),
         ("OPENAI_HOST", Some(host.as_str())),
         ("OPENAI_CUSTOM_HEADERS", Some("")),

@@ -56,7 +56,7 @@ async fn from_env(tls_config: Option<TlsConfig>) -> Result<OpenRouterProvider> {
     let api_client = ApiClient::new_with_tls(host, AuthMethod::BearerToken(api_key), tls_config)?
         .with_request_builder(crate::session_context::session_id_request_builder())
         .with_header("HTTP-Referer", "https://goose-docs.ai")?
-        .with_header("X-Title", "goose")?
+        .with_header("X-Title", "arccode")?
         .with_header("X-OpenRouter-Categories", "cli-agent,productivity")?;
 
     Ok(OpenRouterProvider::new(

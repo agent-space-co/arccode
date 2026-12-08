@@ -35,10 +35,10 @@ pub fn auto_compact_threshold(context_limit: usize) -> f64 {
     let config = Config::global();
     capped_compaction_threshold(
         config
-            .get_param::<f64>("GOOSE_AUTO_COMPACT_THRESHOLD")
+            .get_param::<f64>("ARCCODE_AUTO_COMPACT_THRESHOLD")
             .unwrap_or(DEFAULT_COMPACTION_THRESHOLD),
         config
-            .get_param::<usize>("GOOSE_AUTO_COMPACT_TOKEN_LIMIT")
+            .get_param::<usize>("ARCCODE_AUTO_COMPACT_TOKEN_LIMIT")
             .unwrap_or(DEFAULT_AUTO_COMPACT_TOKEN_LIMIT),
         context_limit,
     )
@@ -58,7 +58,7 @@ pub fn capped_compaction_threshold(
 
 pub(crate) fn tool_pair_summarization_enabled() -> bool {
     Config::global()
-        .get_param::<bool>("GOOSE_TOOL_PAIR_SUMMARIZATION")
+        .get_param::<bool>("ARCCODE_TOOL_PAIR_SUMMARIZATION")
         .unwrap_or(false)
 }
 

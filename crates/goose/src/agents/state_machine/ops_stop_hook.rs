@@ -36,7 +36,7 @@ fn block_cap_warning(block_cap: u32) -> Message {
         format!(
             "Stop hooks blocked the turn from ending more than {block_cap} consecutive times \
              \u{2014} overriding and ending turn to avoid an infinite loop. Set \
-             GOOSE_STOP_HOOK_BLOCK_CAP to raise this limit."
+             ARCCODE_STOP_HOOK_BLOCK_CAP to raise this limit."
         ),
     )
 }

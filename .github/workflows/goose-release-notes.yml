@@ -27,7 +27,7 @@ on:
         type: string
 
 env:
-  GOOSE_RECIPE: |
+  ARCCODE_RECIPE: |
     version: "1.0.0"
     title: "Release Notes Generator"
     description: "Generate release notes for ${RELEASE_TAG}"
@@ -99,8 +99,8 @@ jobs:
       image: ghcr.io/aaif-goose/goose:latest
       options: --user root
       env:
-        GOOSE_PROVIDER: ${{ vars.GOOSE_PROVIDER || 'anthropic' }}
-        GOOSE_MODEL: ${{ vars.GOOSE_MODEL || 'claude-opus-4-5' }}
+        ARCCODE_PROVIDER: ${{ vars.ARCCODE_PROVIDER || 'anthropic' }}
+        ARCCODE_MODEL: ${{ vars.ARCCODE_MODEL || 'claude-opus-4-5' }}
         ANTHROPIC_API_KEY: ${{ secrets.RELEASE_BOT_ANTHROPIC_KEY }}
         HOME: /tmp/goose-home
 
@@ -146,7 +146,7 @@ jobs:
           git checkout "${RELEASE_TAG}"
 
           # Create recipe from env var with variable substitution
-          echo "$GOOSE_RECIPE" | envsubst '$RELEASE_TAG' > /tmp/recipe.yaml
+          echo "$ARCCODE_RECIPE" | envsubst '$RELEASE_TAG' > /tmp/recipe.yaml
 
           goose run --recipe /tmp/recipe.yaml
 

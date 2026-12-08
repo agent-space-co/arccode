@@ -15,10 +15,10 @@ pub fn preview(extension: &TransportConfig) -> String {
 /// Installs external extensions that the caller has already confirmed.
 pub async fn install(config: &Config, extensions: &[TransportConfig]) -> Result<()> {
     ensure!(!extensions.is_empty(), "no MCP extensions selected");
-    let policy = match std::env::var_os("GOOSE_ALLOWLIST") {
-        Some(location) => {
-            Some(Allowlist::fetch(location.to_str().context("invalid GOOSE_ALLOWLIST URL")?).await?)
-        }
+    let policy = match std::env::var_os("ARCCODE_ALLOWLIST") {
+        Some(location) => Some(
+            Allowlist::fetch(location.to_str().context("invalid ARCCODE_ALLOWLIST URL")?).await?,
+        ),
         None => None,
     };
     install_with_policy(config, extensions, policy.as_ref())
@@ -56,7 +56,7 @@ struct AllowedExtension {
 impl Allowlist {
     async fn fetch(location: &str) -> Result<Self> {
         let url = url::Url::parse(location)?;
-        ensure!(url.scheme() == "https", "GOOSE_ALLOWLIST requires HTTPS");
+        ensure!(url.scheme() == "https", "ARCCODE_ALLOWLIST requires HTTPS");
         let text = reqwest::Client::builder()
             .https_only(true)
             .timeout(std::time::Duration::from_secs(30))
@@ -75,7 +75,7 @@ impl Allowlist {
             self.extensions
                 .iter()
                 .all(|entry| !entry.command.trim().is_empty()),
-            "empty command in GOOSE_ALLOWLIST"
+            "empty command in ARCCODE_ALLOWLIST"
         );
         for extension in extensions {
             let allowed = self.extensions.iter().any(|entry| match extension {
@@ -87,7 +87,7 @@ impl Allowlist {
             });
             ensure!(
                 allowed,
-                "extension '{}' is not permitted by GOOSE_ALLOWLIST",
+                "extension '{}' is not permitted by ARCCODE_ALLOWLIST",
                 extension.name()
             );
         }

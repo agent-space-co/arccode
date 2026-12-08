@@ -233,7 +233,7 @@ pub async fn run_config_mcp<C: Connection>() {
     let mcp = McpFixture::new().await;
 
     let config_yaml = format!(
-        "GOOSE_MODEL: {TEST_MODEL}\nGOOSE_PROVIDER: openai\nextensions:\n  mcp-fixture:\n    enabled: true\n    type: streamable_http\n    name: mcp-fixture\n    description: MCP fixture\n    uri: \"{}\"\n",
+        "ARCCODE_MODEL: {TEST_MODEL}\nARCCODE_PROVIDER: openai\nextensions:\n  mcp-fixture:\n    enabled: true\n    type: streamable_http\n    name: mcp-fixture\n    description: MCP fixture\n    uri: \"{}\"\n",
         mcp.url
     );
     fs::write(temp_dir.path().join(CONFIG_YAML_NAME), config_yaml).unwrap();
@@ -349,7 +349,7 @@ pub async fn run_load_mode<C: Connection>() {
     let mcp = McpFixture::new().await;
 
     let config_yaml = format!(
-        "GOOSE_MODEL: {TEST_MODEL}\nGOOSE_PROVIDER: openai\nextensions:\n  mcp-fixture:\n    enabled: true\n    type: streamable_http\n    name: mcp-fixture\n    description: MCP fixture\n    uri: \"{}\"\n",
+        "ARCCODE_MODEL: {TEST_MODEL}\nARCCODE_PROVIDER: openai\nextensions:\n  mcp-fixture:\n    enabled: true\n    type: streamable_http\n    name: mcp-fixture\n    description: MCP fixture\n    uri: \"{}\"\n",
         mcp.url
     );
     fs::write(temp_dir.path().join(CONFIG_YAML_NAME), config_yaml).unwrap();
@@ -448,7 +448,7 @@ pub async fn run_load_session_mcp<C: Connection>() {
     fs::write(
         temp_dir.path().join(CONFIG_YAML_NAME),
         format!(
-            "GOOSE_MODEL: {TEST_MODEL}\nGOOSE_PROVIDER: openai\nextensions:\n  developer:\n    enabled: true\n    type: platform\n    name: developer\n    description: Developer\n    display_name: Developer\n    bundled: true\n    available_tools: []\n"
+            "ARCCODE_MODEL: {TEST_MODEL}\nARCCODE_PROVIDER: openai\nextensions:\n  developer:\n    enabled: true\n    type: platform\n    name: developer\n    description: Developer\n    display_name: Developer\n    bundled: true\n    available_tools: []\n"
         ),
     )
     .unwrap();
@@ -709,7 +709,7 @@ async fn run_mode_set_impl<C: Connection>(via: SetModeVia) {
     let mcp = McpFixture::new().await;
 
     let config_yaml = format!(
-        "GOOSE_MODEL: {TEST_MODEL}\nGOOSE_PROVIDER: openai\nextensions:\n  mcp-fixture:\n    enabled: true\n    type: streamable_http\n    name: mcp-fixture\n    description: MCP fixture\n    uri: \"{}\"\n",
+        "ARCCODE_MODEL: {TEST_MODEL}\nARCCODE_PROVIDER: openai\nextensions:\n  mcp-fixture:\n    enabled: true\n    type: streamable_http\n    name: mcp-fixture\n    description: MCP fixture\n    uri: \"{}\"\n",
         mcp.url
     );
     fs::write(temp_dir.path().join(CONFIG_YAML_NAME), config_yaml).unwrap();
@@ -886,7 +886,7 @@ pub async fn run_new_session_uses_current_config_mode<C: Connection>() {
     let config_path = temp_dir.path().join(goose::config::base::CONFIG_YAML_NAME);
     fs::write(
         &config_path,
-        format!("GOOSE_MODEL: {TEST_MODEL}\nGOOSE_PROVIDER: openai\nGOOSE_MODE: approve\n"),
+        format!("ARCCODE_MODEL: {TEST_MODEL}\nARCCODE_PROVIDER: openai\nARCCODE_MODE: approve\n"),
     )
     .unwrap();
 
@@ -904,7 +904,7 @@ pub async fn run_new_session_uses_current_config_mode<C: Connection>() {
         goose::config::paths::Paths::config_dir().join(goose::config::base::CONFIG_YAML_NAME);
     fs::write(
         &global_config_path,
-        format!("GOOSE_MODEL: {TEST_MODEL}\nGOOSE_PROVIDER: openai\nGOOSE_MODE: auto\n"),
+        format!("ARCCODE_MODEL: {TEST_MODEL}\nARCCODE_PROVIDER: openai\nARCCODE_MODE: auto\n"),
     )
     .unwrap();
 

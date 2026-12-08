@@ -7,8 +7,8 @@ pub fn provider_tls_config_from_config(config: &Config) -> Result<Option<TlsConf
     let mut tls_config = TlsConfig::new();
     let mut has_tls_config = false;
 
-    let client_cert_path = config.get_param::<String>("GOOSE_CLIENT_CERT_PATH").ok();
-    let client_key_path = config.get_param::<String>("GOOSE_CLIENT_KEY_PATH").ok();
+    let client_cert_path = config.get_param::<String>("ARCCODE_CLIENT_CERT_PATH").ok();
+    let client_key_path = config.get_param::<String>("ARCCODE_CLIENT_KEY_PATH").ok();
 
     match (client_cert_path, client_key_path) {
         (Some(cert_path), Some(key_path)) => {
@@ -18,18 +18,18 @@ pub fn provider_tls_config_from_config(config: &Config) -> Result<Option<TlsConf
         }
         (Some(_), None) => {
             bail!(
-                "Client certificate provided (GOOSE_CLIENT_CERT_PATH) but no private key (GOOSE_CLIENT_KEY_PATH)"
+                "Client certificate provided (ARCCODE_CLIENT_CERT_PATH) but no private key (ARCCODE_CLIENT_KEY_PATH)"
             );
         }
         (None, Some(_)) => {
             bail!(
-                "Client private key provided (GOOSE_CLIENT_KEY_PATH) but no certificate (GOOSE_CLIENT_CERT_PATH)"
+                "Client private key provided (ARCCODE_CLIENT_KEY_PATH) but no certificate (ARCCODE_CLIENT_CERT_PATH)"
             );
         }
         (None, None) => {}
     }
 
-    if let Ok(ca_cert_path) = config.get_param::<String>("GOOSE_CA_CERT_PATH") {
+    if let Ok(ca_cert_path) = config.get_param::<String>("ARCCODE_CA_CERT_PATH") {
         tls_config = tls_config.with_ca_cert(PathBuf::from(ca_cert_path));
         has_tls_config = true;
     }

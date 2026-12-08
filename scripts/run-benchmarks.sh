@@ -101,20 +101,20 @@ fi
 echo "" >> "$SUMMARY_FILE"
 
 # Determine which binary to use
-GOOSE_CMD="goose"
+GOOSE_CMD="arccode"
 if [ "$DEBUG_MODE" = true ]; then
-  if [ -f "./target/debug/goose" ]; then
-    GOOSE_CMD="./target/debug/goose"
+  if [ -f "./target/debug/arccode" ]; then
+    GOOSE_CMD="./target/debug/arccode"
     echo "Using debug binary: $GOOSE_CMD"
   else
-    echo "Warning: Debug binary not found at ./target/debug/goose. Falling back to system-installed goose."
+    echo "Warning: Debug binary not found at ./target/debug/arccode. Falling back to system-installed arccode."
   fi
 else
-  if [ -f "./target/release/goose" ]; then
-    GOOSE_CMD="./target/release/goose"
+  if [ -f "./target/release/arccode" ]; then
+    GOOSE_CMD="./target/release/arccode"
     echo "Using release binary: $GOOSE_CMD"
   else
-    echo "Warning: Release binary not found at ./target/release/goose. Falling back to system-installed goose."
+    echo "Warning: Release binary not found at ./target/release/arccode. Falling back to system-installed arccode."
   fi
 fi
 

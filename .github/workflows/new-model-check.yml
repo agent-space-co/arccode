@@ -22,10 +22,10 @@ jobs:
     outputs:
       has_fix: ${{ steps.fix.outputs.has_fix }}
     env:
-      GOOSE_PROVIDER: anthropic
-      GOOSE_MODEL: claude-opus-5-5
+      ARCCODE_PROVIDER: anthropic
+      ARCCODE_MODEL: claude-opus-5-5
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      GOOSE_DISABLE_KEYRING: 1
+      ARCCODE_DISABLE_KEYRING: 1
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -40,7 +40,7 @@ jobs:
       - name: Install goose
         run: |
           curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh -o "$RUNNER_TEMP/download_cli.sh"
-          GOOSE_BIN_DIR="$RUNNER_TEMP/agent-bin" GOOSE_VERSION= CANARY=false CONFIGURE=false bash "$RUNNER_TEMP/download_cli.sh"
+          ARCCODE_BIN_DIR="$RUNNER_TEMP/agent-bin" ARCCODE_VERSION= CANARY=false CONFIGURE=false bash "$RUNNER_TEMP/download_cli.sh"
           echo "$RUNNER_TEMP/agent-bin" >> "$GITHUB_PATH"
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0

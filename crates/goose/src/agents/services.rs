@@ -146,23 +146,23 @@ impl TurnSettings {
             max_turns: config.default_max_turns(),
             retry_timeout: std::time::Duration::from_secs(
                 config
-                    .get_param::<u64>("GOOSE_RECIPE_RETRY_TIMEOUT_SECONDS")
+                    .get_param::<u64>("ARCCODE_RECIPE_RETRY_TIMEOUT_SECONDS")
                     .unwrap_or(DEFAULT_RETRY_TIMEOUT_SECONDS),
             ),
             on_failure_timeout: std::time::Duration::from_secs(
                 config
-                    .get_param::<u64>("GOOSE_RECIPE_ON_FAILURE_TIMEOUT_SECONDS")
+                    .get_param::<u64>("ARCCODE_RECIPE_ON_FAILURE_TIMEOUT_SECONDS")
                     .unwrap_or(DEFAULT_ON_FAILURE_TIMEOUT_SECONDS),
             ),
             stop_hook_block_cap: config
-                .get_param::<u32>("GOOSE_STOP_HOOK_BLOCK_CAP")
+                .get_param::<u32>("ARCCODE_STOP_HOOK_BLOCK_CAP")
                 .unwrap_or(DEFAULT_BLOCK_CAP),
             tool_pair_summarization: crate::context_mgmt::tool_pair_summarization_enabled(),
             defer_tools: config
-                .get_param::<String>("GOOSE_TOOL_DEFERRAL")
+                .get_param::<String>("ARCCODE_TOOL_DEFERRAL")
                 .is_ok_and(|value| value == "lookup"),
             always_load_tools: config
-                .get_param::<String>("GOOSE_TOOL_DEFERRAL_ALWAYS_LOAD")
+                .get_param::<String>("ARCCODE_TOOL_DEFERRAL_ALWAYS_LOAD")
                 .unwrap_or_default()
                 .split(',')
                 .map(str::trim)
@@ -170,15 +170,15 @@ impl TurnSettings {
                 .map(str::to_string)
                 .collect(),
             compaction_threshold: config
-                .get_param::<f64>("GOOSE_AUTO_COMPACT_THRESHOLD")
+                .get_param::<f64>("ARCCODE_AUTO_COMPACT_THRESHOLD")
                 .unwrap_or(crate::context_mgmt::DEFAULT_COMPACTION_THRESHOLD),
             compaction_token_limit: config
-                .get_param::<usize>("GOOSE_AUTO_COMPACT_TOKEN_LIMIT")
+                .get_param::<usize>("ARCCODE_AUTO_COMPACT_TOKEN_LIMIT")
                 .unwrap_or(crate::context_mgmt::DEFAULT_AUTO_COMPACT_TOKEN_LIMIT),
             standalone_compaction: config
-                .get_param::<bool>("GOOSE_STANDALONE_COMPACTION")
+                .get_param::<bool>("ARCCODE_STANDALONE_COMPACTION")
                 .unwrap_or(false),
-            tool_call_cutoff: config.get_param::<usize>("GOOSE_TOOL_CALL_CUTOFF").ok(),
+            tool_call_cutoff: config.get_param::<usize>("ARCCODE_TOOL_CALL_CUTOFF").ok(),
             auto_effort: auto_effort_from_config(provider, model_config),
             context_relevance: crate::agents::state_machine_builder::context_relevance_provider(
                 config, provider,
@@ -193,7 +193,7 @@ fn auto_effort_from_config(
 ) -> Option<Arc<dyn Operation<Session, GooseEffect>>> {
     let config = Config::global();
     if !config
-        .get_param::<bool>("GOOSE_AUTO_EFFORT_ENABLED")
+        .get_param::<bool>("ARCCODE_AUTO_EFFORT_ENABLED")
         .unwrap_or(false)
     {
         return None;
@@ -299,7 +299,7 @@ impl StateMachineServicesConfig {
             PermissionManager::instance(),
             None,
             Config::global()
-                .get_goose_disable_session_naming()
+                .get_arccode_disable_session_naming()
                 .unwrap_or(false),
             GoosePlatform::GooseCli,
         )
@@ -322,7 +322,7 @@ impl StateMachineServicesConfig {
             mcp_protocol_version: None,
             providers: Arc::default(),
             max_sessions: Config::global()
-                .get_goose_max_active_agents()
+                .get_arccode_max_active_agents()
                 .unwrap_or(DEFAULT_MAX_SESSIONS),
             turn_settings: None,
             hooks: None,
@@ -2293,8 +2293,8 @@ mod tests {
         let provider_root = TempDir::new().unwrap();
         let provider_root_path = provider_root.path().display().to_string();
         let _guard = env_lock::lock_env([
-            ("GOOSE_PATH_ROOT", Some(provider_root_path.as_str())),
-            ("GOOSE_TOOLSHIM", None),
+            ("ARCCODE_PATH_ROOT", Some(provider_root_path.as_str())),
+            ("ARCCODE_TOOLSHIM", None),
         ]);
 
         let config = crate::config::declarative_providers::create_custom_provider(
@@ -2379,7 +2379,7 @@ mod tests {
 
     #[tokio::test]
     async fn update_provider_replaces_harness_only_effort_for_legacy_provider() {
-        let _guard = env_lock::lock_env([("GOOSE_THINKING_EFFORT", Some("high"))]);
+        let _guard = env_lock::lock_env([("ARCCODE_THINKING_EFFORT", Some("high"))]);
         let (services, session, _data_dir) = tracing_test_agent_and_session().await;
         let provider = Arc::new(EffortProvider::new(EffortOutcome::Unhandled));
         let model_config =
@@ -2402,7 +2402,7 @@ mod tests {
 
     #[tokio::test]
     async fn update_provider_preserves_harness_only_effort_for_managed_provider() {
-        let _guard = env_lock::lock_env([("GOOSE_THINKING_EFFORT", Some("high"))]);
+        let _guard = env_lock::lock_env([("ARCCODE_THINKING_EFFORT", Some("high"))]);
         let (services, session, _data_dir) = tracing_test_agent_and_session().await;
         let provider = Arc::new(EffortProvider::new(EffortOutcome::Applied));
         let model_config =
@@ -3036,7 +3036,7 @@ echo start >> "$PLUGIN_ROOT/hook.log"
                     content,
                     MessageContent::SystemNotification(notification)
                         if notification.msg.contains("more than 2 consecutive times")
-                            && notification.msg.contains("GOOSE_STOP_HOOK_BLOCK_CAP")
+                            && notification.msg.contains("ARCCODE_STOP_HOOK_BLOCK_CAP")
                 )
             })
         }));

@@ -918,7 +918,7 @@ impl CliSession {
         self.services
             .update_goose_mode(mode, &self.session_id)
             .await?;
-        config.set_goose_mode(mode)?;
+        config.set_arccode_mode(mode)?;
         output::goose_mode_message(&format!("Goose mode set to '{mode}'"));
         Ok(())
     }
@@ -1425,7 +1425,7 @@ impl CliSession {
                                     // Approve/SmartApprove modes since auto-allowing would
                                     // bypass the safety contract those modes are meant to enforce.
                                     let config = Config::global();
-                                    let goose_mode = config.get_goose_mode().unwrap_or(GooseMode::Auto);
+                                    let goose_mode = config.get_arccode_mode().unwrap_or(GooseMode::Auto);
                                     if goose_mode == GooseMode::Approve || goose_mode == GooseMode::SmartApprove {
                                         cancel_token_clone.cancel();
                                         drain_stopped_run(&mut stream, &mut self.messages, &mut last_usage).await;
@@ -1994,7 +1994,7 @@ impl CliSession {
 
         let config = Config::global();
         let show_cost = config
-            .get_param::<bool>("GOOSE_CLI_SHOW_COST")
+            .get_param::<bool>("ARCCODE_CLI_SHOW_COST")
             .unwrap_or(false);
 
         let provider_name = config
@@ -2590,7 +2590,7 @@ fn format_logging_notification(
                     Some("response_generated") => {
                         let config = Config::global();
                         let min_priority = config
-                            .get_param::<f32>("GOOSE_CLI_MIN_PRIORITY")
+                            .get_param::<f32>("ARCCODE_CLI_MIN_PRIORITY")
                             .ok()
                             .unwrap_or(output::DEFAULT_MIN_PRIORITY);
 
@@ -2656,7 +2656,7 @@ fn display_log_notification(
         } else if ntype == "shell_output" {
             let config = Config::global();
             let min_priority = config
-                .get_param::<f32>("GOOSE_CLI_MIN_PRIORITY")
+                .get_param::<f32>("ARCCODE_CLI_MIN_PRIORITY")
                 .ok()
                 .unwrap_or(output::DEFAULT_MIN_PRIORITY);
 
@@ -3091,11 +3091,11 @@ mod tests {
     #[test]
     fn test_build_switched_model_config_rebuilds_target_model_settings() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_TEMPERATURE", None::<&str>),
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_TOOLSHIM", None::<&str>),
-            ("GOOSE_TOOLSHIM_OLLAMA_MODEL", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_TEMPERATURE", None::<&str>),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_TOOLSHIM", None::<&str>),
+            ("ARCCODE_TOOLSHIM_OLLAMA_MODEL", None::<&str>),
         ]);
 
         let current_model_config = oi_kit_providers::model::ModelConfig {
@@ -3135,12 +3135,12 @@ mod tests {
     #[test]
     fn test_build_switched_model_config_detects_effort_suffix_change() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_MAX_TOKENS", None::<&str>),
-            ("GOOSE_TEMPERATURE", None::<&str>),
-            ("GOOSE_CONTEXT_LIMIT", None::<&str>),
-            ("GOOSE_TOOLSHIM", None::<&str>),
-            ("GOOSE_TOOLSHIM_OLLAMA_MODEL", None::<&str>),
-            ("GOOSE_THINKING_EFFORT", None::<&str>),
+            ("ARCCODE_MAX_TOKENS", None::<&str>),
+            ("ARCCODE_TEMPERATURE", None::<&str>),
+            ("ARCCODE_CONTEXT_LIMIT", None::<&str>),
+            ("ARCCODE_TOOLSHIM", None::<&str>),
+            ("ARCCODE_TOOLSHIM_OLLAMA_MODEL", None::<&str>),
+            ("ARCCODE_THINKING_EFFORT", None::<&str>),
         ]);
 
         let current = oi_kit_providers::model::ModelConfig::new("gpt-5.4-high")

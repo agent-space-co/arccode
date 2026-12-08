@@ -145,7 +145,7 @@ fn is_summon_delegate(tool: &McpTool) -> bool {
 
 fn execution_timeout() -> Duration {
     let secs = crate::config::Config::global()
-        .get_goose_default_extension_timeout()
+        .get_arccode_default_extension_timeout()
         .unwrap_or(crate::config::DEFAULT_EXTENSION_TIMEOUT);
     Duration::from_secs(secs)
 }

@@ -27,19 +27,19 @@ use std::time::Duration;
 use common_tests::fixtures::OpenAiFixture;
 
 const DEFAULT_ACP_TEST_CONFIG: &str =
-    "GOOSE_MODEL: gpt-4o\nGOOSE_PROVIDER: openai\nGOOSE_DISABLE_KEYRING: true\n";
+    "ARCCODE_MODEL: gpt-4o\nARCCODE_PROVIDER: openai\nARCCODE_DISABLE_KEYRING: true\n";
 
 static ACP_CONFIG_ROOT: LazyLock<tempfile::TempDir> =
     LazyLock::new(|| tempfile::tempdir().unwrap());
 
 fn write_acp_global_config(contents: &str) -> PathBuf {
-    std::env::set_var("GOOSE_PATH_ROOT", ACP_CONFIG_ROOT.path());
-    std::env::set_var("GOOSE_DISABLE_KEYRING", "1");
+    std::env::set_var("ARCCODE_PATH_ROOT", ACP_CONFIG_ROOT.path());
+    std::env::set_var("ARCCODE_DISABLE_KEYRING", "1");
     let config_dir = goose::config::paths::Paths::config_dir();
     std::fs::create_dir_all(&config_dir).unwrap();
     let mut contents = contents.to_string();
-    if !contents.contains("GOOSE_DISABLE_KEYRING") {
-        contents.push_str("GOOSE_DISABLE_KEYRING: true\n");
+    if !contents.contains("ARCCODE_DISABLE_KEYRING") {
+        contents.push_str("ARCCODE_DISABLE_KEYRING: true\n");
     }
     std::fs::write(
         config_dir.join(goose::config::base::CONFIG_YAML_NAME),
@@ -327,7 +327,7 @@ fn test_custom_get_tools() {
 #[cfg(feature = "live-voice")]
 fn test_live_voice_availability_is_bound_to_an_accessible_main_session() {
     let _guard = env_lock::lock_env([
-        ("GOOSE_LIVE_VOICE_ENABLED", None::<&str>),
+        ("ARCCODE_LIVE_VOICE_ENABLED", None::<&str>),
         ("OPENAI_API_KEY", None::<&str>),
     ]);
     write_acp_global_config(DEFAULT_ACP_TEST_CONFIG);
@@ -352,7 +352,7 @@ fn test_live_voice_availability_is_bound_to_an_accessible_main_session() {
             conn.cx(),
             "_goose/unstable/config/upsert",
             serde_json::json!({
-                "key": "GOOSE_LIVE_VOICE_ENABLED",
+                "key": "ARCCODE_LIVE_VOICE_ENABLED",
                 "value": true,
                 "isSecret": false
             }),
@@ -1053,7 +1053,7 @@ fn test_custom_provider_inventory_includes_metadata() {
 #[serial]
 fn test_custom_preferences_read_save() {
     let config_dir = write_acp_global_config(
-        "GOOSE_MODEL: gpt-4o\nGOOSE_PROVIDER: openai\nGOOSE_AUTO_COMPACT_THRESHOLD: 0.7\nGOOSE_THINKING_EFFORT: high\nVOICE_AUTO_SUBMIT_PHRASES: send it\n",
+        "ARCCODE_MODEL: gpt-4o\nARCCODE_PROVIDER: openai\nARCCODE_AUTO_COMPACT_THRESHOLD: 0.7\nARCCODE_THINKING_EFFORT: high\nVOICE_AUTO_SUBMIT_PHRASES: send it\n",
     );
 
     run_test(async move {
@@ -1194,7 +1194,7 @@ fn test_custom_preferences_save_rejects_invalid_values() {
 #[serial]
 fn test_custom_defaults_read() {
     let config_dir = write_acp_global_config(
-        "GOOSE_MODEL: claude-3-5-haiku-latest\nGOOSE_PROVIDER: anthropic\n",
+        "ARCCODE_MODEL: claude-3-5-haiku-latest\nARCCODE_PROVIDER: anthropic\n",
     );
 
     run_test(async move {
@@ -1231,7 +1231,7 @@ fn test_custom_defaults_read() {
 fn test_custom_defaults_save_allows_unlisted_model() {
     let _env = env_lock::lock_env([("ANTHROPIC_API_KEY", Some("test-key"))]);
     let config_dir = write_acp_global_config(
-        "GOOSE_MODEL: claude-3-5-haiku-latest\nGOOSE_PROVIDER: anthropic\n",
+        "ARCCODE_MODEL: claude-3-5-haiku-latest\nARCCODE_PROVIDER: anthropic\n",
     );
 
     run_test(async move {

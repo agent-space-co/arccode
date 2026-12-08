@@ -276,9 +276,9 @@ fn create_resource() -> Resource {
 
     let mut builder = Resource::builder_empty()
         .with_attributes([
-            KeyValue::new("service.name", "goose"),
+            KeyValue::new("service.name", "arccode"),
             KeyValue::new("service.version", env!("CARGO_PKG_VERSION")),
-            KeyValue::new("service.namespace", "goose"),
+            KeyValue::new("service.namespace", "arccode"),
             KeyValue::new("host.name", session_host()),
             KeyValue::new("user.name", session_user()),
         ])
@@ -356,7 +356,7 @@ fn create_otlp_tracing_layer() -> OtlpResult<OtlpTracingLayer> {
     };
 
     global::set_tracer_provider(tracer_provider.clone());
-    let tracer = tracer_provider.tracer("goose");
+    let tracer = tracer_provider.tracer("arccode");
     *TRACER_PROVIDER.lock().unwrap_or_else(|e| e.into_inner()) = Some(tracer_provider);
 
     Ok(tracing_opentelemetry::layer().with_tracer(tracer))
@@ -850,12 +850,12 @@ mod tests {
                 .map(|(_, v)| v.to_string())
         };
 
-        assert_eq!(get("service.name").as_deref(), Some("goose"));
+        assert_eq!(get("service.name").as_deref(), Some("arccode"));
         assert_eq!(
             get("service.version").as_deref(),
             Some(env!("CARGO_PKG_VERSION"))
         );
-        assert_eq!(get("service.namespace").as_deref(), Some("goose"));
+        assert_eq!(get("service.namespace").as_deref(), Some("arccode"));
         assert!(get("host.name").is_some(), "host.name should be set");
         assert!(get("user.name").is_some(), "user.name should be set");
     }
@@ -873,7 +873,7 @@ mod tests {
         };
 
         assert_eq!(get("service.name").as_deref(), Some("custom"));
-        assert_eq!(get("service.namespace").as_deref(), Some("goose"));
+        assert_eq!(get("service.namespace").as_deref(), Some("arccode"));
     }
 
     #[test]
@@ -888,7 +888,7 @@ mod tests {
                 .map(|(_, v)| v.to_string())
         };
 
-        assert_eq!(get("service.name").as_deref(), Some("goose"));
+        assert_eq!(get("service.name").as_deref(), Some("arccode"));
         assert_eq!(get("deployment.environment").as_deref(), Some("prod"));
     }
 
@@ -935,7 +935,7 @@ mod tests {
     #[test_case(
         &[],
         Resource::builder_empty()
-            .with_attributes([KeyValue::new("service.name", "goose"), KeyValue::new("service.version", env!("CARGO_PKG_VERSION")), KeyValue::new("service.namespace", "goose"), KeyValue::new("host.name", session_host()), KeyValue::new("user.name", session_user())])
+            .with_attributes([KeyValue::new("service.name", "arccode"), KeyValue::new("service.version", env!("CARGO_PKG_VERSION")), KeyValue::new("service.namespace", "arccode"), KeyValue::new("host.name", session_host()), KeyValue::new("user.name", session_user())])
             .with_detector(Box::new(TelemetryResourceDetector))
             .build();
         "no env vars uses goose defaults"
@@ -943,7 +943,7 @@ mod tests {
     #[test_case(
         &[("OTEL_SERVICE_NAME", "custom")],
         Resource::builder_empty()
-            .with_attributes([KeyValue::new("service.name", "goose"), KeyValue::new("service.version", env!("CARGO_PKG_VERSION")), KeyValue::new("service.namespace", "goose"), KeyValue::new("host.name", session_host()), KeyValue::new("user.name", session_user())])
+            .with_attributes([KeyValue::new("service.name", "arccode"), KeyValue::new("service.version", env!("CARGO_PKG_VERSION")), KeyValue::new("service.namespace", "arccode"), KeyValue::new("host.name", session_host()), KeyValue::new("user.name", session_user())])
             .with_detector(Box::new(TelemetryResourceDetector))
             .with_service_name("custom")
             .build();
@@ -952,7 +952,7 @@ mod tests {
     #[test_case(
         &[("OTEL_RESOURCE_ATTRIBUTES", "deployment.environment=prod")],
         Resource::builder_empty()
-            .with_attributes([KeyValue::new("service.name", "goose"), KeyValue::new("service.version", env!("CARGO_PKG_VERSION")), KeyValue::new("service.namespace", "goose"), KeyValue::new("host.name", session_host()), KeyValue::new("user.name", session_user())])
+            .with_attributes([KeyValue::new("service.name", "arccode"), KeyValue::new("service.version", env!("CARGO_PKG_VERSION")), KeyValue::new("service.namespace", "arccode"), KeyValue::new("host.name", session_host()), KeyValue::new("user.name", session_user())])
             .with_detector(Box::new(TelemetryResourceDetector))
             .with_attribute(KeyValue::new("deployment.environment", "prod"))
             .build();
@@ -961,7 +961,7 @@ mod tests {
     #[test_case(
         &[("OTEL_SERVICE_NAME", "custom"), ("OTEL_RESOURCE_ATTRIBUTES", "deployment.environment=prod")],
         Resource::builder_empty()
-            .with_attributes([KeyValue::new("service.name", "goose"), KeyValue::new("service.version", env!("CARGO_PKG_VERSION")), KeyValue::new("service.namespace", "goose"), KeyValue::new("host.name", session_host()), KeyValue::new("user.name", session_user())])
+            .with_attributes([KeyValue::new("service.name", "arccode"), KeyValue::new("service.version", env!("CARGO_PKG_VERSION")), KeyValue::new("service.namespace", "arccode"), KeyValue::new("host.name", session_host()), KeyValue::new("user.name", session_user())])
             .with_detector(Box::new(TelemetryResourceDetector))
             .with_service_name("custom")
             .with_attribute(KeyValue::new("deployment.environment", "prod"))

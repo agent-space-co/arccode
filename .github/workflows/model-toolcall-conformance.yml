@@ -47,15 +47,15 @@ jobs:
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
 
       - name: Build Binary
-        run: cargo build --bin goose
+        run: cargo build --bin arccode
 
       - name: Run OpenRouter Tool Call Sweep
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           HOME: /tmp/goose-home
-          GOOSE_DISABLE_KEYRING: 1
+          ARCCODE_DISABLE_KEYRING: 1
           SKIP_BUILD: 1
-          GOOSE_BIN: ${{ github.workspace }}/target/debug/goose
+          ARCCODE_BIN: ${{ github.workspace }}/target/debug/arccode
         run: |
           mkdir -p /tmp/goose-home
           if [ -n "${{ inputs.models }}" ]; then

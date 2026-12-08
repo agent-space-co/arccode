@@ -136,7 +136,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn parse_args(args: &[String]) -> Result<(PathBuf, String), String> {
-    let mut goose_bin = PathBuf::from("goose");
+    let mut goose_bin = PathBuf::from("arccode");
     let mut i = 0;
 
     while i < args.len() {

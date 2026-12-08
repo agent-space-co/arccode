@@ -12,9 +12,14 @@ if [ -f .env ]; then
   export $(grep -v '^#' .env | xargs)
 fi
 
+if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -z "${OPENAI_API_KEY:-}" ]; then
+  echo "No API key configured (ANTHROPIC_API_KEY / OPENAI_API_KEY) — skipping live compaction tests"
+  exit 0
+fi
+
 if [ -z "$SKIP_BUILD" ]; then
-  echo "Building goose..."
-  cargo build --bin goose
+  echo "Building arccode..."
+  cargo build --bin arccode
   echo ""
 else
   echo "Skipping build (SKIP_BUILD is set)..."
@@ -22,16 +27,16 @@ else
 fi
 
 SCRIPT_DIR=$(pwd)
-GOOSE_BIN="$SCRIPT_DIR/target/debug/goose"
+GOOSE_BIN="$SCRIPT_DIR/target/debug/arccode"
 
 # Apply provider/model overrides if set
 if [ -n "$COMPACTION_PROVIDER" ]; then
   echo "Using override provider: $COMPACTION_PROVIDER"
-  export GOOSE_PROVIDER="$COMPACTION_PROVIDER"
+  export ARCCODE_PROVIDER="$COMPACTION_PROVIDER"
 fi
 if [ -n "$COMPACTION_MODEL" ]; then
   echo "Using override model: $COMPACTION_MODEL"
-  export GOOSE_MODEL="$COMPACTION_MODEL"
+  export ARCCODE_MODEL="$COMPACTION_MODEL"
 fi
 if [ -n "$COMPACTION_PROVIDER" ] || [ -n "$COMPACTION_MODEL" ]; then
   echo ""
@@ -316,9 +321,9 @@ else
   else
     # Configure provider to use proxy and skip backoff
     export ANTHROPIC_HOST="http://localhost:$PROXY_PORT"
-    export GOOSE_PROVIDER_SKIP_BACKOFF=true
-    export GOOSE_PROVIDER=anthropic
-    export GOOSE_MODEL=claude-haiku-5-5
+    export ARCCODE_PROVIDER_SKIP_BACKOFF=true
+    export ARCCODE_PROVIDER=anthropic
+    export ARCCODE_MODEL=claude-haiku-5-5
 
     # Session naming runs as a background completion request spawned at the
     # start of the turn, so it races the turn completion for the proxy's single
@@ -377,9 +382,9 @@ else
     pkill -f "uv run.*--port $PROXY_PORT" 2>/dev/null || true
     wait $PROXY_PID 2>/dev/null || true
     unset ANTHROPIC_HOST
-    unset GOOSE_PROVIDER_SKIP_BACKOFF
-    unset GOOSE_PROVIDER
-    unset GOOSE_MODEL
+    unset ARCCODE_PROVIDER_SKIP_BACKOFF
+    unset ARCCODE_PROVIDER
+    unset ARCCODE_MODEL
     unset UV_INDEX_URL
   fi
 fi

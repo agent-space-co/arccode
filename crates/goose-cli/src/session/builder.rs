@@ -326,7 +326,7 @@ async fn resolve_provider_and_model(
     });
     let matching_environment_model =
         if provider_overridden && configured_provider.as_deref() == Some(provider_name.as_str()) {
-            std::env::var("GOOSE_MODEL").ok()
+            std::env::var("ARCCODE_MODEL").ok()
         } else {
             None
         };
@@ -627,7 +627,8 @@ async fn configure_session_prompts(
             .await?;
     }
 
-    let system_prompt_file: Option<String> = config.get_param("GOOSE_SYSTEM_PROMPT_FILE_PATH").ok();
+    let system_prompt_file: Option<String> =
+        config.get_param("ARCCODE_SYSTEM_PROMPT_FILE_PATH").ok();
     if let Some(ref path) = system_prompt_file {
         let override_prompt = std::fs::read_to_string(path).unwrap_or_else(|e| {
             output::render_error(&format!(
@@ -704,7 +705,7 @@ pub async fn try_build_session(session_config: SessionBuilderConfig) -> anyhow::
     let session_id = resolve_session_id(
         &session_config,
         &session_manager,
-        config.get_goose_mode().unwrap_or_default(),
+        config.get_arccode_mode().unwrap_or_default(),
     )
     .await;
 
@@ -829,7 +830,7 @@ pub async fn try_build_session(session_config: SessionBuilderConfig) -> anyhow::
         });
 
     services
-        .update_goose_mode(config.get_goose_mode().unwrap_or_default(), &session_id)
+        .update_goose_mode(config.get_arccode_mode().unwrap_or_default(), &session_id)
         .await
         .unwrap_or_else(|e| {
             output::render_error(&format!("Failed to set session mode: {}", e));
@@ -872,7 +873,7 @@ pub async fn try_build_session(session_config: SessionBuilderConfig) -> anyhow::
             }
         });
 
-    let debug_mode = session_config.debug || config.get_param("GOOSE_DEBUG").unwrap_or(false);
+    let debug_mode = session_config.debug || config.get_param("ARCCODE_DEBUG").unwrap_or(false);
 
     configure_session_prompts(&session_manager, &session_id, config, &session_config)
         .await
@@ -1094,8 +1095,8 @@ mod tests {
 
     fn clear_provider_env() -> env_lock::EnvGuard<'static> {
         env_lock::lock_env([
-            ("GOOSE_PROVIDER", None::<&str>),
-            ("GOOSE_MODEL", None::<&str>),
+            ("ARCCODE_PROVIDER", None::<&str>),
+            ("ARCCODE_MODEL", None::<&str>),
         ])
     }
 
@@ -1210,8 +1211,10 @@ mod tests {
         let _guard = clear_provider_env();
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
-        config.set_param("GOOSE_PROVIDER", "openai").unwrap();
-        config.set_param("GOOSE_MODEL", "my-custom-model").unwrap();
+        config.set_param("ARCCODE_PROVIDER", "openai").unwrap();
+        config
+            .set_param("ARCCODE_MODEL", "my-custom-model")
+            .unwrap();
 
         let resolved = resolve_provider_and_model(
             &SessionBuilderConfig {
@@ -1232,8 +1235,8 @@ mod tests {
     #[tokio::test]
     async fn matching_environment_model_overrides_saved_model() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_PROVIDER", Some("openai")),
-            ("GOOSE_MODEL", Some("environment-model")),
+            ("ARCCODE_PROVIDER", Some("openai")),
+            ("ARCCODE_MODEL", Some("environment-model")),
         ]);
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
@@ -1304,8 +1307,10 @@ mod tests {
         let _guard = clear_provider_env();
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
-        config.set_param("GOOSE_PROVIDER", "openai").unwrap();
-        config.set_param("GOOSE_MODEL", "configured-model").unwrap();
+        config.set_param("ARCCODE_PROVIDER", "openai").unwrap();
+        config
+            .set_param("ARCCODE_MODEL", "configured-model")
+            .unwrap();
         let recipe = serde_json::from_value(serde_json::json!({
             "version": "1.0.0",
             "title": "test recipe",
@@ -1383,9 +1388,9 @@ mod tests {
         let _guard = clear_provider_env();
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
-        config.set_param("GOOSE_PROVIDER", "anthropic").unwrap();
+        config.set_param("ARCCODE_PROVIDER", "anthropic").unwrap();
         config
-            .set_param("GOOSE_MODEL", "claude-sonnet-4-6")
+            .set_param("ARCCODE_MODEL", "claude-sonnet-4-6")
             .unwrap();
         let expected_model = goose::providers::get_from_registry("openai")
             .await
@@ -1468,9 +1473,9 @@ mod tests {
     #[tokio::test]
     async fn resume_rederives_cache_ttl_from_config_not_session() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_PROVIDER", None::<&str>),
-            ("GOOSE_MODEL", None::<&str>),
-            ("GOOSE_CACHE_TTL", Some("1h")),
+            ("ARCCODE_PROVIDER", None::<&str>),
+            ("ARCCODE_MODEL", None::<&str>),
+            ("ARCCODE_CACHE_TTL", Some("1h")),
         ]);
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
@@ -1495,9 +1500,9 @@ mod tests {
     #[tokio::test]
     async fn resume_drops_saved_cache_ttl_when_config_absent() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_PROVIDER", None::<&str>),
-            ("GOOSE_MODEL", None::<&str>),
-            ("GOOSE_CACHE_TTL", None::<&str>),
+            ("ARCCODE_PROVIDER", None::<&str>),
+            ("ARCCODE_MODEL", None::<&str>),
+            ("ARCCODE_CACHE_TTL", None::<&str>),
         ]);
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
@@ -1522,9 +1527,9 @@ mod tests {
     #[tokio::test]
     async fn headless_resume_clamps_rederived_cache_ttl() {
         let _guard = env_lock::lock_env([
-            ("GOOSE_PROVIDER", None::<&str>),
-            ("GOOSE_MODEL", None::<&str>),
-            ("GOOSE_CACHE_TTL", Some("1h")),
+            ("ARCCODE_PROVIDER", None::<&str>),
+            ("ARCCODE_MODEL", None::<&str>),
+            ("ARCCODE_CACHE_TTL", Some("1h")),
         ]);
         let temp_dir = TempDir::new().unwrap();
         let config = test_config(&temp_dir);
