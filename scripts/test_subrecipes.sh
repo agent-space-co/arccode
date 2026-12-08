@@ -5,9 +5,14 @@ if [ -f .env ]; then
   export $(grep -v '^#' .env | xargs)
 fi
 
+if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -z "${OPENAI_API_KEY:-}" ]; then
+  echo "No API key configured (ANTHROPIC_API_KEY / OPENAI_API_KEY) — skipping subrecipe tests"
+  exit 0
+fi
+
 if [ -z "$SKIP_BUILD" ]; then
-  echo "Building goose..."
-  cargo build --bin goose
+  echo "Building arccode..."
+  cargo build --bin arccode
   echo ""
 else
   echo "Skipping build (SKIP_BUILD is set)..."
