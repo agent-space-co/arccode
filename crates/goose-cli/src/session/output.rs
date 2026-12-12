@@ -1622,6 +1622,52 @@ pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, 
     );
 }
 
+/// ARCCODE.20 — Tool activity panel.
+/// When ARCCODE_PANEL=1 is set, prints a compact sidebar after each turn
+/// showing tool calls, files changed, and shell commands run.
+/// Simulates a split-pane view using box-drawing characters on stderr.
+pub fn display_tool_panel(tool_calls: &[(String, String)]) {
+    if std::env::var("ARCCODE_PANEL").unwrap_or_default() != "1" {
+        return;
+    }
+    if tool_calls.is_empty() {
+        return;
+    }
+    let width = console::Term::stdout()
+        .size_checked()
+        .map(|(_, cols)| cols as usize)
+        .unwrap_or(80)
+        .min(80);
+    let panel_width = (width / 3).max(28).min(40);
+    let label = " ◈ Tool Activity ";
+    let border_top = format!(
+        "  ╭{}{}╮",
+        label,
+        "─".repeat(panel_width.saturating_sub(label.len() + 4))
+    );
+    eprintln!("{}", style(&border_top).dim());
+    for (tool, detail) in tool_calls.iter().take(12) {
+        let icon = match tool.as_str() {
+            t if t.contains("shell") => "⚙",
+            t if t.contains("write") || t.contains("edit") => "✎",
+            t if t.contains("read") => "▸",
+            t if t.contains("brain") || t.contains("memory") => "◈",
+            t if t.contains("web") || t.contains("search") => "⌕",
+            _ => "·",
+        };
+        let short = if detail.len() > panel_width - 6 {
+            format!("{}…", &detail[..panel_width.saturating_sub(7)])
+        } else {
+            detail.clone()
+        };
+        eprintln!("  {} {} {}", style("│").dim(), style(format!("{} {}", icon, short)).dim(), style("│").dim());
+    }
+    if tool_calls.len() > 12 {
+        eprintln!("  {} {} more… {}", style("│").dim(), tool_calls.len() - 12, style("│").dim());
+    }
+    eprintln!("  {}", style(format!("╰{}╯", "─".repeat(panel_width.saturating_sub(2)))).dim());
+}
+
 fn set_terminal_title() {
     if !std::io::stdout().is_terminal() {
         return;
