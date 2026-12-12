@@ -1576,6 +1576,28 @@ pub fn display_session_info(
     );
 }
 
+/// Print a compact status line after each interactive turn:
+///   ◈ analysis · arcrig3/qwen3-fast · ↑128 ↓64 · 1.2s
+pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, latency_ms: u64) {
+    let frontier = !model_actual.starts_with("arcrig");
+    let rig_flag = if frontier { " ⚡frontier" } else { "" };
+    let latency = if latency_ms >= 1000 {
+        format!("{:.1}s", latency_ms as f64 / 1000.0)
+    } else {
+        format!("{}ms", latency_ms)
+    };
+    eprintln!(
+        "  {} {} · {}{}· ↑{} ↓{} · {}",
+        style("◈").cyan(),
+        style(model_actual).dim(),
+        style(rig_flag).yellow(),
+        if frontier { " " } else { "" },
+        style(tokens_in).dim(),
+        style(tokens_out).dim(),
+        style(latency).dim(),
+    );
+}
+
 fn set_terminal_title() {
     if !std::io::stdout().is_terminal() {
         return;
