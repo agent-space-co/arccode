@@ -615,6 +615,64 @@ async fn collect_extension_configs(
     Ok(all.into_iter().map(|(_, config)| config).collect())
 }
 
+/// ARCCODE.36: query the brain for project context based on git remote.
+/// Best-effort — any failure is silently ignored.
+async fn fetch_brain_project_context(brain_uri: &str) -> Option<String> {
+    let remote = std::process::Command::new("git")
+        .args(["remote", "get-url", "origin"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .and_then(|o| String::from_utf8(o.stdout).ok())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())?;
+
+    // Extract repo slug (e.g. "agent-space-co/local" from full URL)
+    let slug = remote
+        .trim_end_matches(".git")
+        .rsplit('/')
+        .take(2)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect::<Vec<_>>()
+        .join("/");
+
+    let body = serde_json::json!({
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "id": 1,
+        "params": {
+            "name": "search_memories",
+            "arguments": {"query": &slug, "limit": 10}
+        }
+    });
+
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(5))
+        .build()
+        .ok()?;
+
+    let resp = client
+        .post(brain_uri)
+        .json(&body)
+        .send()
+        .await
+        .ok()?;
+
+    let json: serde_json::Value = resp.json().await.ok()?;
+    let content = json
+        .pointer("/result/content/0/text")
+        .or_else(|| json.pointer("/result/0/text"))
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.trim().is_empty() && !s.contains("no results") && !s.contains("No results"))
+        .map(|s| s.to_string())?;
+
+    Some(format!(
+        "\n\n## Project Context (from Grid Brain)\nWorking repo: {slug}\n{content}"
+    ))
+}
+
 async fn configure_session_prompts(
     session_manager: &SessionManager,
     session_id: &str,
@@ -643,6 +701,20 @@ async fn configure_session_prompts(
             .apply()
             .await?;
     }
+
+    // ARCCODE.36: inject project brain context if grid-brain extension is configured
+    if let Ok(brain_uri) = config.get_param::<String>("ARCCODE_BRAIN_URI")
+        .or_else(|_| Ok::<String, anyhow::Error>("http://localhost:8045/mcp/".to_string()))
+    {
+        if let Some(context) = fetch_brain_project_context(&brain_uri).await {
+            let existing = session_config.additional_system_prompt.clone().unwrap_or_default();
+            session_manager
+                .set_system_prompt_extra(session_id, "brain-context", Some(format!("{existing}{context}")))
+                .await
+                .ok();
+        }
+    }
+
     Ok(())
 }
 
