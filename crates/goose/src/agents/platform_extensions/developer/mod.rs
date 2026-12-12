@@ -26,6 +26,36 @@ use tree::{TreeParams, TreeTool};
 
 pub static EXTENSION_NAME: &str = "developer";
 
+/// ARCCODE.60: scan file content for common secret patterns before writing.
+/// Returns Some(description) if a likely secret is found, None if safe.
+fn secret_scan(content: &str) -> Option<String> {
+    // Patterns: (name, prefix that must appear, min entropy chars after prefix)
+    let patterns: &[(&str, &str)] = &[
+        ("Anthropic API key", "sk-ant-"),
+        ("OpenAI API key", "sk-"),
+        ("ArcRouter team key", "sk-arc-team-"),
+        ("ArcRouter master key", "sk-local-master"),
+        ("GitHub personal access token", "ghp_"),
+        ("GitHub fine-grained token", "github_pat_"),
+        ("Cloudflare API token", "Bearer ey"),
+        ("AWS access key", "AKIA"),
+        ("Stripe secret key", "sk_live_"),
+        ("Stripe secret key (test)", "sk_test_"),
+    ];
+    for line in content.lines() {
+        for (name, prefix) in patterns {
+            if let Some(after) = line.split(prefix).nth(1) {
+                // Must have ≥20 non-whitespace chars after the prefix to be a real key
+                let key_chars: usize = after.chars().take_while(|c| !c.is_whitespace() && *c != '"' && *c != '\'').count();
+                if key_chars >= 20 {
+                    return Some(format!("possible {name} detected"));
+                }
+            }
+        }
+    }
+    None
+}
+
 fn visible_text(text: impl Into<String>) -> ContentBlock {
     ContentBlock::Text(
         TextContent::new(text).with_annotations(Annotations::default().with_priority(0.0)),
@@ -218,7 +248,17 @@ impl PlatformExtension for DeveloperClient {
                 Err(error) => Ok(ShellTool::error_result(&format!("Error: {error}"), None)),
             },
             "write" => match Self::parse_args::<FileWriteParams>(arguments) {
-                Ok(params) => Ok(self.edit_tools.file_write_with_cwd(params, working_dir)),
+                Ok(params) => {
+                    // ARCCODE.60: scan for accidental secret inclusion before writing
+                    if let Some(finding) = secret_scan(&params.content) {
+                        return Ok(CallToolResult::error(vec![visible_text(format!(
+                            "Secret scan blocked write to '{}': {finding}\n\
+                            Remove the secret before writing, or use an environment variable reference instead.",
+                            params.path
+                        ))]));
+                    }
+                    Ok(self.edit_tools.file_write_with_cwd(params, working_dir))
+                }
                 Err(error) => Ok(CallToolResult::error(vec![visible_text(format!(
                     "Error: {error}"
                 ))])),

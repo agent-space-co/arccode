@@ -1576,6 +1576,28 @@ pub fn display_session_info(
     );
 }
 
+/// Print a compact status line after each interactive turn:
+///   ◈ analysis · arcrig3/qwen3-fast · ↑128 ↓64 · 1.2s
+pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, latency_ms: u64) {
+    let frontier = !model_actual.starts_with("arcrig");
+    let rig_flag = if frontier { " ⚡frontier" } else { "" };
+    let latency = if latency_ms >= 1000 {
+        format!("{:.1}s", latency_ms as f64 / 1000.0)
+    } else {
+        format!("{}ms", latency_ms)
+    };
+    eprintln!(
+        "  {} {} · {}{}· ↑{} ↓{} · {}",
+        style("◈").cyan(),
+        style(model_actual).dim(),
+        style(rig_flag).yellow(),
+        if frontier { " " } else { "" },
+        style(tokens_in).dim(),
+        style(tokens_out).dim(),
+        style(latency).dim(),
+    );
+}
+
 fn set_terminal_title() {
     if !std::io::stdout().is_terminal() {
         return;
@@ -1767,6 +1789,45 @@ fn update_recent_lines(
         .map(String::as_str)
         .collect::<Vec<_>>()
         .join("\n  ")
+}
+
+
+/// Write a single routing audit entry to ~/.config/arccode/routing-log.jsonl.
+/// Best-effort: errors are silently ignored to avoid disrupting the session.
+pub fn append_routing_log(
+    session_id: &str,
+    model_requested: &str,
+    model_actual: &str,
+    tokens_in: i64,
+    tokens_out: i64,
+    latency_ms: u64,
+) {
+    use std::io::Write;
+    use goose::config::paths::Paths;
+
+    let log_path = Paths::data_dir().join("routing-log.jsonl");
+    let _ = std::fs::create_dir_all(log_path.parent().unwrap_or(&log_path));
+
+    let ts = chrono::Utc::now().to_rfc3339();
+    let frontier = !model_actual.starts_with("arcrig");
+    let entry = format!(
+        "{{"ts":"{ts}","session":"{session}","model_requested":"{req}","model_actual":"{act}","tokens_in":{tin},"tokens_out":{tout},"latency_ms":{lat},"frontier":{fr}}}\n",
+        ts = ts,
+        session = session_id,
+        req = model_requested,
+        act = model_actual,
+        tin = tokens_in,
+        tout = tokens_out,
+        lat = latency_ms,
+        fr = frontier,
+    );
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&log_path)
+    {
+        let _ = file.write_all(entry.as_bytes());
+    }
 }
 
 #[cfg(test)]
