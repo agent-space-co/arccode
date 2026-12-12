@@ -244,6 +244,13 @@ impl GooseCompleter {
             "/mode".to_string(),
             "/model".to_string(),
             "/new".to_string(),
+            // ARCCODE.19 — ArcGrid commands
+            "/brain".to_string(),
+            "/rigs".to_string(),
+            "/recipe".to_string(),
+            "/recipes".to_string(),
+            "/clear".to_string(),
+            "/compact".to_string(),
         ];
         commands.extend(
             list_commands()
