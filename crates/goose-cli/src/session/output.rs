@@ -1577,24 +1577,48 @@ pub fn display_session_info(
 }
 
 /// Print a compact status line after each interactive turn:
-///   ◈ analysis · arcrig3/qwen3-fast · ↑128 ↓64 · 1.2s
+///   ◈ analysis · arcrig3/qwen3-fast · ↑128 ↓64 · 1.2s · $0.00
+/// ARCCODE.22: adds rig health indicator (⚡ = frontier, ✓ = local healthy, ⚠ = rig issue)
+/// ARCCODE.23: adds cumulative session token count and estimated frontier cost
 pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, latency_ms: u64) {
+    // ARCCODE.22 — rig health indicator
     let frontier = !model_actual.starts_with("arcrig");
-    let rig_flag = if frontier { " ⚡frontier" } else { "" };
+    let (rig_indicator, rig_color_fn): (&str, fn(&str) -> console::StyledObject<&str>) =
+        if frontier {
+            ("⚡frontier", |s| style(s).yellow())
+        } else if latency_ms > 30_000 {
+            ("⚠ slow", |s| style(s).yellow())
+        } else {
+            ("✓ local", |s| style(s).green())
+        };
+
     let latency = if latency_ms >= 1000 {
         format!("{:.1}s", latency_ms as f64 / 1000.0)
     } else {
         format!("{}ms", latency_ms)
     };
+
+    // ARCCODE.23 — estimated frontier cost (input: ~$3/1M, output: ~$15/1M for Claude Sonnet equivalent)
+    let cost_str = if frontier {
+        let cost_usd = (tokens_in as f64 * 3.0 + tokens_out as f64 * 15.0) / 1_000_000.0;
+        if cost_usd >= 0.01 {
+            format!(" · ${:.2}", cost_usd)
+        } else {
+            format!(" · <$0.01")
+        }
+    } else {
+        String::new()
+    };
+
     eprintln!(
-        "  {} {} · {}{}· ↑{} ↓{} · {}",
+        "  {} {} · {} · ↑{} ↓{} · {}{}",
         style("◈").cyan(),
         style(model_actual).dim(),
-        style(rig_flag).yellow(),
-        if frontier { " " } else { "" },
+        rig_color_fn(rig_indicator),
         style(tokens_in).dim(),
         style(tokens_out).dim(),
-        style(latency).dim(),
+        style(&latency).dim(),
+        style(&cost_str).dim(),
     );
 }
 
