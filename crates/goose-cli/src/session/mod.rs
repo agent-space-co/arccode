@@ -1610,6 +1610,19 @@ impl CliSession {
             }
         }
 
+        // Write routing audit entry for this turn
+        if let Some(ref usage) = last_usage {
+            let configured_model = Config::global().get_goose_model().unwrap_or_default();
+            output::append_routing_log(
+                &self.session_id,
+                &configured_model,
+                &usage.model,
+                usage.usage.input_tokens.unwrap_or(0),
+                usage.usage.output_tokens.unwrap_or(0),
+                run_started.elapsed().as_millis() as u64,
+            );
+        }
+
         let failed = input_failed
             || stream_error.is_some()
             || self

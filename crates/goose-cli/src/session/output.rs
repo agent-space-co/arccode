@@ -1769,6 +1769,45 @@ fn update_recent_lines(
         .join("\n  ")
 }
 
+
+/// Write a single routing audit entry to ~/.config/arccode/routing-log.jsonl.
+/// Best-effort: errors are silently ignored to avoid disrupting the session.
+pub fn append_routing_log(
+    session_id: &str,
+    model_requested: &str,
+    model_actual: &str,
+    tokens_in: i64,
+    tokens_out: i64,
+    latency_ms: u64,
+) {
+    use std::io::Write;
+    use goose::config::paths::Paths;
+
+    let log_path = Paths::data_dir().join("routing-log.jsonl");
+    let _ = std::fs::create_dir_all(log_path.parent().unwrap_or(&log_path));
+
+    let ts = chrono::Utc::now().to_rfc3339();
+    let frontier = !model_actual.starts_with("arcrig");
+    let entry = format!(
+        "{{"ts":"{ts}","session":"{session}","model_requested":"{req}","model_actual":"{act}","tokens_in":{tin},"tokens_out":{tout},"latency_ms":{lat},"frontier":{fr}}}\n",
+        ts = ts,
+        session = session_id,
+        req = model_requested,
+        act = model_actual,
+        tin = tokens_in,
+        tout = tokens_out,
+        lat = latency_ms,
+        fr = frontier,
+    );
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&log_path)
+    {
+        let _ = file.write_all(entry.as_bytes());
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
