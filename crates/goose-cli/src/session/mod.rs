@@ -591,9 +591,29 @@ impl CliSession {
         self.ensure_extensions_loaded(interactive).await?;
         let cancel_token = cancel_token.clone();
         self.push_message(message);
-        self.process_agent_response(interactive, cancel_token)
-            .await?;
-        Ok(())
+        // ARCCODE.70: retry transient errors with exponential backoff
+        let mut attempts = 0u32;
+        let max_attempts = 3u32;
+        loop {
+            let result = self.process_agent_response(interactive, cancel_token.clone()).await;
+            match &result {
+                Err(e) if attempts < max_attempts - 1 && is_transient_error(e) => {
+                    attempts += 1;
+                    let backoff = std::time::Duration::from_secs(2u64.pow(attempts));
+                    if interactive {
+                        eprintln!(
+                            "  ◈ transient error — retrying in {}s (attempt {}/{})",
+                            backoff.as_secs(), attempts + 1, max_attempts
+                        );
+                    }
+                    // Remove the failed assistant message so we don't double-send
+                    self.messages.retain(|m| m.role != goose::message::Role::Assistant
+                        || self.messages.iter().filter(|mm| mm.role == goose::message::Role::Assistant).count() > 1);
+                    tokio::time::sleep(backoff).await;
+                }
+                _ => return result,
+            }
+        }
     }
 
     /// Start an interactive session, optionally with an initial message
@@ -2744,6 +2764,20 @@ fn log_tool_metrics(message: &Message, messages: &Conversation) {
 }
 
 /// Handle and display an agent error
+/// ARCCODE.70: detect transient provider errors that are worth retrying.
+fn is_transient_error(e: &anyhow::Error) -> bool {
+    let msg = e.to_string().to_lowercase();
+    msg.contains("502")
+        || msg.contains("503")
+        || msg.contains("504")
+        || msg.contains("aborted")
+        || msg.contains("connection reset")
+        || msg.contains("connection refused")
+        || msg.contains("timed out")
+        || msg.contains("all stream candidates failed")
+        || msg.contains("this operation was aborted")
+}
+
 fn handle_agent_error(e: &anyhow::Error, is_stream_json_mode: bool) {
     let error_msg = e.to_string();
 
