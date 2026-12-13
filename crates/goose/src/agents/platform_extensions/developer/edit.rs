@@ -214,7 +214,7 @@ fn inline_diff(old: &str, new: &str, path: &str) -> String {
     // Build diff hunks using a greedy approach
     let mut i = 0usize;
     let mut j = 0usize;
-    let mut hunks: Vec<(Vec<(char, &str)>)> = Vec::new();
+    let mut hunks: Vec<Vec<(char, &str)>> = Vec::new();
     let mut current_hunk: Vec<(char, &str)> = Vec::new();
     let mut in_change = false;
 

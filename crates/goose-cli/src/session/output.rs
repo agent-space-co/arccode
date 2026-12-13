@@ -1893,7 +1893,7 @@ pub fn append_routing_log(
     let ts = chrono::Utc::now().to_rfc3339();
     let frontier = !model_actual.starts_with("arcrig");
     let entry = format!(
-        "{{"ts":"{ts}","session":"{session}","model_requested":"{req}","model_actual":"{act}","tokens_in":{tin},"tokens_out":{tout},"latency_ms":{lat},"frontier":{fr}}}\n",
+        "{{\"ts\":\"{ts}\",\"session\":\"{session}\",\"model_requested\":\"{req}\",\"model_actual\":\"{act}\",\"tokens_in\":{tin},\"tokens_out\":{tout},\"latency_ms\":{lat},\"frontier\":{fr}}}\n",
         ts = ts,
         session = session_id,
         req = model_requested,
