@@ -46,7 +46,10 @@ fn secret_scan(content: &str) -> Option<String> {
         for (name, prefix) in patterns {
             if let Some(after) = line.split(prefix).nth(1) {
                 // Must have ≥20 non-whitespace chars after the prefix to be a real key
-                let key_chars: usize = after.chars().take_while(|c| !c.is_whitespace() && *c != '"' && *c != '\'').count();
+                let key_chars: usize = after
+                    .chars()
+                    .take_while(|c| !c.is_whitespace() && *c != '"' && *c != '\'')
+                    .count();
                 if key_chars >= 20 {
                     return Some(format!("possible {name} detected"));
                 }

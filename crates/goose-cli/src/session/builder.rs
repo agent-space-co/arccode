@@ -653,12 +653,7 @@ async fn fetch_brain_project_context(brain_uri: &str) -> Option<String> {
         .build()
         .ok()?;
 
-    let resp = client
-        .post(brain_uri)
-        .json(&body)
-        .send()
-        .await
-        .ok()?;
+    let resp = client.post(brain_uri).json(&body).send().await.ok()?;
 
     let json: serde_json::Value = resp.json().await.ok()?;
     let content = json
@@ -703,13 +698,21 @@ async fn configure_session_prompts(
     }
 
     // ARCCODE.36: inject project brain context if grid-brain extension is configured
-    if let Ok(brain_uri) = config.get_param::<String>("ARCCODE_BRAIN_URI")
+    if let Ok(brain_uri) = config
+        .get_param::<String>("ARCCODE_BRAIN_URI")
         .or_else(|_| Ok::<String, anyhow::Error>("http://localhost:8045/mcp/".to_string()))
     {
         if let Some(context) = fetch_brain_project_context(&brain_uri).await {
-            let existing = session_config.additional_system_prompt.clone().unwrap_or_default();
+            let existing = session_config
+                .additional_system_prompt
+                .clone()
+                .unwrap_or_default();
             session_manager
-                .set_system_prompt_extra(session_id, "brain-context", Some(format!("{existing}{context}")))
+                .set_system_prompt_extra(
+                    session_id,
+                    "brain-context",
+                    Some(format!("{existing}{context}")),
+                )
                 .await
                 .ok();
         }

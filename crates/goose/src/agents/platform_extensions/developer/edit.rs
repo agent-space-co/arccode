@@ -204,10 +204,7 @@ fn inline_diff(old: &str, new: &str, path: &str) -> String {
     let old_lines: Vec<&str> = old.lines().collect();
     let new_lines: Vec<&str> = new.lines().collect();
 
-    let mut out = format!(
-        "\x1b[36m  ◈ diff: {}\x1b[0m\n",
-        path
-    );
+    let mut out = format!("\x1b[36m  ◈ diff: {}\x1b[0m\n", path);
 
     // Simple LCS-based diff — build edit script
     let m = old_lines.len();
@@ -247,8 +244,16 @@ fn inline_diff(old: &str, new: &str, path: &str) -> String {
         hunks.push(current_hunk);
     }
 
-    let total_add: usize = hunks.iter().flat_map(|h| h.iter()).filter(|(c, _)| *c == '+').count();
-    let total_del: usize = hunks.iter().flat_map(|h| h.iter()).filter(|(c, _)| *c == '-').count();
+    let total_add: usize = hunks
+        .iter()
+        .flat_map(|h| h.iter())
+        .filter(|(c, _)| *c == '+')
+        .count();
+    let total_del: usize = hunks
+        .iter()
+        .flat_map(|h| h.iter())
+        .filter(|(c, _)| *c == '-')
+        .count();
 
     for hunk in &hunks {
         for (op, line) in hunk {

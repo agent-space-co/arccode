@@ -1583,14 +1583,14 @@ pub fn display_session_info(
 pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, latency_ms: u64) {
     // ARCCODE.22 — rig health indicator
     let frontier = !model_actual.starts_with("arcrig");
-    let (rig_indicator, rig_color_fn): (&str, fn(&str) -> console::StyledObject<&str>) =
-        if frontier {
-            ("⚡frontier", |s| style(s).yellow())
-        } else if latency_ms > 30_000 {
-            ("⚠ slow", |s| style(s).yellow())
-        } else {
-            ("✓ local", |s| style(s).green())
-        };
+    let (rig_indicator, rig_color_fn): (&str, fn(&str) -> console::StyledObject<&str>) = if frontier
+    {
+        ("⚡frontier", |s| style(s).yellow())
+    } else if latency_ms > 30_000 {
+        ("⚠ slow", |s| style(s).yellow())
+    } else {
+        ("✓ local", |s| style(s).green())
+    };
 
     let latency = if latency_ms >= 1000 {
         format!("{:.1}s", latency_ms as f64 / 1000.0)
@@ -1660,12 +1660,25 @@ pub fn display_tool_panel(tool_calls: &[(String, String)]) {
         } else {
             detail.clone()
         };
-        eprintln!("  {} {} {}", style("│").dim(), style(format!("{} {}", icon, short)).dim(), style("│").dim());
+        eprintln!(
+            "  {} {} {}",
+            style("│").dim(),
+            style(format!("{} {}", icon, short)).dim(),
+            style("│").dim()
+        );
     }
     if tool_calls.len() > 12 {
-        eprintln!("  {} {} more… {}", style("│").dim(), tool_calls.len() - 12, style("│").dim());
+        eprintln!(
+            "  {} {} more… {}",
+            style("│").dim(),
+            tool_calls.len() - 12,
+            style("│").dim()
+        );
     }
-    eprintln!("  {}", style(format!("╰{}╯", "─".repeat(panel_width.saturating_sub(2)))).dim());
+    eprintln!(
+        "  {}",
+        style(format!("╰{}╯", "─".repeat(panel_width.saturating_sub(2)))).dim()
+    );
 }
 
 fn set_terminal_title() {
@@ -1861,7 +1874,6 @@ fn update_recent_lines(
         .join("\n  ")
 }
 
-
 /// Write a single routing audit entry to ~/.config/arccode/routing-log.jsonl.
 /// Best-effort: errors are silently ignored to avoid disrupting the session.
 pub fn append_routing_log(
@@ -1872,8 +1884,8 @@ pub fn append_routing_log(
     tokens_out: i64,
     latency_ms: u64,
 ) {
-    use std::io::Write;
     use goose::config::paths::Paths;
+    use std::io::Write;
 
     let log_path = Paths::data_dir().join("routing-log.jsonl");
     let _ = std::fs::create_dir_all(log_path.parent().unwrap_or(&log_path));

@@ -368,9 +368,14 @@ fn handle_slash_command(input: &str) -> Option<InputResult> {
                 .unwrap_or_else(|_| "https://arcrouter.arc-grid.com".into());
             let key = std::env::var("OPENAI_API_KEY").unwrap_or_default();
             let output = std::process::Command::new("curl")
-                .args(["-sf", "--max-time", "5",
+                .args([
+                    "-sf",
+                    "--max-time",
+                    "5",
                     &format!("{host}/readyz"),
-                    "-H", &format!("Authorization: Bearer {key}")])
+                    "-H",
+                    &format!("Authorization: Bearer {key}"),
+                ])
                 .output();
             match output {
                 Ok(o) if o.status.success() => {
@@ -378,10 +383,20 @@ fn handle_slash_command(input: &str) -> Option<InputResult> {
                     if let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) {
                         if let Some(vram) = v.get("vram").and_then(|v| v.as_object()) {
                             for (rig, models) in vram {
-                                let model_list = models.as_array()
-                                    .map(|m| m.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(", "))
+                                let model_list = models
+                                    .as_array()
+                                    .map(|m| {
+                                        m.iter()
+                                            .filter_map(|v| v.as_str())
+                                            .collect::<Vec<_>>()
+                                            .join(", ")
+                                    })
                                     .unwrap_or_default();
-                                let status = if model_list.is_empty() { "idle" } else { &model_list };
+                                let status = if model_list.is_empty() {
+                                    "idle"
+                                } else {
+                                    &model_list
+                                };
                                 println!("    {} — {}", rig, status);
                             }
                         }

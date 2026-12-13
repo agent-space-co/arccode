@@ -595,7 +595,9 @@ impl CliSession {
         let mut attempts = 0u32;
         let max_attempts = 3u32;
         loop {
-            let result = self.process_agent_response(interactive, cancel_token.clone()).await;
+            let result = self
+                .process_agent_response(interactive, cancel_token.clone())
+                .await;
             match &result {
                 Err(e) if attempts < max_attempts - 1 && is_transient_error(e) => {
                     attempts += 1;
@@ -603,12 +605,21 @@ impl CliSession {
                     if interactive {
                         eprintln!(
                             "  ◈ transient error — retrying in {}s (attempt {}/{})",
-                            backoff.as_secs(), attempts + 1, max_attempts
+                            backoff.as_secs(),
+                            attempts + 1,
+                            max_attempts
                         );
                     }
                     // Remove the failed assistant message so we don't double-send
-                    self.messages.retain(|m| m.role != goose::message::Role::Assistant
-                        || self.messages.iter().filter(|mm| mm.role == goose::message::Role::Assistant).count() > 1);
+                    self.messages.retain(|m| {
+                        m.role != goose::message::Role::Assistant
+                            || self
+                                .messages
+                                .iter()
+                                .filter(|mm| mm.role == goose::message::Role::Assistant)
+                                .count()
+                                > 1
+                    });
                     tokio::time::sleep(backoff).await;
                 }
                 _ => return result,
