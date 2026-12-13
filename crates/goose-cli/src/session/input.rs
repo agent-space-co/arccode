@@ -850,9 +850,10 @@ mod tests {
     }
 
     #[test]
-    fn recipe_command_is_not_builtin() {
-        assert!(handle_slash_command("/recipe").is_none());
-        assert!(handle_slash_command("/recipe recipe.yaml").is_none());
+    fn recipe_command_is_handled() {
+        // /recipe and /recipes are handled by ARCCODE.18 ArcGrid slash commands
+        assert!(handle_slash_command("/recipe").is_some());
+        assert!(handle_slash_command("/recipes").is_some());
     }
 
     // --- should_use_editor_always tests ---
