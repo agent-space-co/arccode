@@ -57,6 +57,7 @@ use goose::conversation::message::{
 };
 use goose::providers::inventory::ProviderInventoryService;
 use goose::session::SessionManager;
+use rmcp::model::Role;
 use rustyline::EditMode;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -611,15 +612,14 @@ impl CliSession {
                         );
                     }
                     // Remove the failed assistant message so we don't double-send
-                    self.messages.retain(|m| {
-                        m.role != goose::message::Role::Assistant
-                            || self
-                                .messages
-                                .iter()
-                                .filter(|mm| mm.role == goose::message::Role::Assistant)
-                                .count()
-                                > 1
-                    });
+                    if self
+                        .messages
+                        .last()
+                        .map(|m| m.role == Role::Assistant)
+                        .unwrap_or(false)
+                    {
+                        self.messages.pop();
+                    }
                     tokio::time::sleep(backoff).await;
                 }
                 _ => return result,

@@ -409,8 +409,8 @@ fn handle_slash_command(input: &str) -> Option<InputResult> {
             Some(InputResult::Retry)
         }
         "/recipe" | "/recipes" => {
-            let recipe_dir = dirs::config_dir()
-                .map(|d| d.join("arccode/recipes"))
+            let recipe_dir = std::env::var("HOME")
+                .map(|h| std::path::PathBuf::from(h).join(".config/arccode/recipes"))
                 .unwrap_or_default();
             println!("  Recipes in {}:", recipe_dir.display());
             if let Ok(entries) = std::fs::read_dir(&recipe_dir) {
