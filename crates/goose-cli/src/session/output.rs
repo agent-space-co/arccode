@@ -1604,7 +1604,7 @@ pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, 
         if cost_usd >= 0.01 {
             format!(" · ${:.2}", cost_usd)
         } else {
-            format!(" · <$0.01")
+            " · <$0.01".to_string()
         }
     } else {
         String::new()
@@ -1626,6 +1626,7 @@ pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, 
 /// When ARCCODE_PANEL=1 is set, prints a compact sidebar after each turn
 /// showing tool calls, files changed, and shell commands run.
 /// Simulates a split-pane view using box-drawing characters on stderr.
+#[allow(dead_code)]
 pub fn display_tool_panel(tool_calls: &[(String, String)]) {
     if std::env::var("ARCCODE_PANEL").unwrap_or_default() != "1" {
         return;
@@ -1638,7 +1639,7 @@ pub fn display_tool_panel(tool_calls: &[(String, String)]) {
         .map(|(_, cols)| cols as usize)
         .unwrap_or(80)
         .min(80);
-    let panel_width = (width / 3).max(28).min(40);
+    let panel_width = (width / 3).clamp(28, 40);
     let label = " ◈ Tool Activity ";
     let border_top = format!(
         "  ╭{}{}╮",
@@ -1655,8 +1656,10 @@ pub fn display_tool_panel(tool_calls: &[(String, String)]) {
             t if t.contains("web") || t.contains("search") => "⌕",
             _ => "·",
         };
-        let short = if detail.len() > panel_width - 6 {
-            format!("{}…", &detail[..panel_width.saturating_sub(7)])
+        let max_chars = panel_width.saturating_sub(7);
+        let short = if detail.chars().count() > max_chars {
+            let truncated: String = detail.chars().take(max_chars).collect();
+            format!("{}…", truncated)
         } else {
             detail.clone()
         };
