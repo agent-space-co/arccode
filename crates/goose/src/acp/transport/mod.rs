@@ -9,10 +9,13 @@ use axum::{
     extract::{Request, State},
     http::{header, HeaderName, HeaderValue, Method, StatusCode},
     middleware::Next,
-    response::Response,
+    response::{Json, Response},
     routing::get,
     Router,
 };
+use serde::Serialize;
+use std::sync::OnceLock;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use tower_http::cors::{AllowOrigin, Any, CorsLayer};
 
 use crate::acp::server::LazyAcpConnection;
@@ -216,6 +219,41 @@ pub fn create_acp_router(server: Arc<AcpServer>) -> Router {
     create_acp_router_with_policy(server, AcpOriginPolicy::loopback(), None)
 }
 
+// Set once at first request; approximates serve startup time
+static SERVE_START: OnceLock<Instant> = OnceLock::new();
+
+#[derive(Serialize)]
+struct StatusInfo {
+    ok: bool,
+    version: &'static str,
+    uptime_secs: u64,
+    model: String,
+    provider: String,
+    started_at: u64,
+}
+
+async fn status() -> Json<StatusInfo> {
+    let start = SERVE_START.get_or_init(Instant::now);
+    let uptime_secs = start.elapsed().as_secs();
+    let started_at = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs().saturating_sub(uptime_secs))
+        .unwrap_or(0);
+    let (provider, model) = crate::config::Config::global()
+        .get_goose_provider()
+        .ok()
+        .zip(crate::config::Config::global().get_goose_model().ok())
+        .unwrap_or_else(|| ("unknown".to_string(), "unknown".to_string()));
+    Json(StatusInfo {
+        ok: true,
+        version: env!("CARGO_PKG_VERSION"),
+        uptime_secs,
+        model,
+        provider,
+        started_at,
+    })
+}
+
 async fn health() -> &'static str {
     "ok"
 }
@@ -240,7 +278,7 @@ pub fn create_router(
 
     let aux_routes = Router::new()
         .route("/health", get(health))
-        .route("/status", get(health))
+        .route("/status", get(status))
         .merge(super::mcp_app_proxy::routes(secret_key))
         .layer(aux_cors_layer());
 

@@ -59,6 +59,16 @@ impl EditTools {
 
         let is_new = !path.exists();
 
+        // ARCCODE.17 — inline diff viewer: show colored diff before writing
+        if !is_new && std::env::var("ARCCODE_NO_DIFF").is_err() {
+            if let Ok(existing) = fs::read_to_string(&path) {
+                let diff = inline_diff(&existing, &params.content, &params.path);
+                if !diff.is_empty() {
+                    eprintln!("{}", diff);
+                }
+            }
+        }
+
         match fs::write(path, &params.content) {
             Ok(()) => {
                 let line_count = params.content.lines().count();
@@ -103,6 +113,15 @@ impl EditTools {
                 return CallToolResult::error(vec![visible_text(msg)]);
             }
         };
+
+        // ARCCODE.17 — show inline diff for edits too
+        if std::env::var("ARCCODE_NO_DIFF").is_err() {
+            let diff = inline_diff(&content, &new_content, &params.path);
+            if !diff.is_empty() {
+                eprintln!("{}", diff);
+            }
+        }
+
         match fs::write(&path, &new_content) {
             Ok(()) => {
                 let old_lines = params.before.lines().count();
@@ -173,6 +192,84 @@ fn string_replace(content: &str, before: &str, after: &str) -> Result<String, St
             Err(msg)
         }
     }
+}
+
+/// ARCCODE.17 — inline diff viewer.
+/// Computes a unified-style colored diff between old and new content.
+/// Shows up to 3 lines of context around each change. Output goes to stderr.
+fn inline_diff(old: &str, new: &str, path: &str) -> String {
+    if old == new {
+        return String::new();
+    }
+    let old_lines: Vec<&str> = old.lines().collect();
+    let new_lines: Vec<&str> = new.lines().collect();
+
+    let mut out = format!("\x1b[36m  ◈ diff: {}\x1b[0m\n", path);
+
+    // Simple LCS-based diff — build edit script
+    let m = old_lines.len();
+    let n = new_lines.len();
+    let context = 3usize;
+
+    // Build diff hunks using a greedy approach
+    let mut i = 0usize;
+    let mut j = 0usize;
+    let mut hunks: Vec<Vec<(char, &str)>> = Vec::new();
+    let mut current_hunk: Vec<(char, &str)> = Vec::new();
+    let mut in_change = false;
+
+    while i < m || j < n {
+        if i < m && j < n && old_lines[i] == new_lines[j] {
+            if in_change {
+                current_hunk.push((' ', old_lines[i]));
+                if current_hunk.len() > context * 2 {
+                    hunks.push(current_hunk.clone());
+                    current_hunk = Vec::new();
+                    in_change = false;
+                }
+            }
+            i += 1;
+            j += 1;
+        } else if j < n && (i >= m || old_lines[i] != new_lines[j]) {
+            current_hunk.push(('+', new_lines[j]));
+            j += 1;
+            in_change = true;
+        } else {
+            current_hunk.push(('-', old_lines[i]));
+            i += 1;
+            in_change = true;
+        }
+    }
+    if !current_hunk.is_empty() {
+        hunks.push(current_hunk);
+    }
+
+    let total_add: usize = hunks
+        .iter()
+        .flat_map(|h| h.iter())
+        .filter(|(c, _)| *c == '+')
+        .count();
+    let total_del: usize = hunks
+        .iter()
+        .flat_map(|h| h.iter())
+        .filter(|(c, _)| *c == '-')
+        .count();
+
+    for hunk in &hunks {
+        for (op, line) in hunk {
+            match op {
+                '+' => out.push_str(&format!("  \x1b[32m+ {}\x1b[0m\n", line)),
+                '-' => out.push_str(&format!("  \x1b[31m- {}\x1b[0m\n", line)),
+                _ => {}
+            }
+        }
+    }
+
+    out.push_str(&format!(
+        "  \x1b[32m+{}\x1b[0m \x1b[31m-{}\x1b[0m\n",
+        total_add, total_del
+    ));
+    out
 }
 
 pub(super) fn resolve_path(path: &str, working_dir: Option<&Path>) -> PathBuf {

@@ -1576,6 +1576,114 @@ pub fn display_session_info(
     );
 }
 
+/// Print a compact status line after each interactive turn:
+///   ◈ analysis · arcrig3/qwen3-fast · ↑128 ↓64 · 1.2s · $0.00
+/// ARCCODE.22: adds rig health indicator (⚡ = frontier, ✓ = local healthy, ⚠ = rig issue)
+/// ARCCODE.23: adds cumulative session token count and estimated frontier cost
+pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, latency_ms: u64) {
+    // ARCCODE.22 — rig health indicator
+    let frontier = !model_actual.starts_with("arcrig");
+    let (rig_indicator, rig_color_fn): (&str, fn(&str) -> console::StyledObject<&str>) = if frontier
+    {
+        ("⚡frontier", |s| style(s).yellow())
+    } else if latency_ms > 30_000 {
+        ("⚠ slow", |s| style(s).yellow())
+    } else {
+        ("✓ local", |s| style(s).green())
+    };
+
+    let latency = if latency_ms >= 1000 {
+        format!("{:.1}s", latency_ms as f64 / 1000.0)
+    } else {
+        format!("{}ms", latency_ms)
+    };
+
+    // ARCCODE.23 — estimated frontier cost (input: ~$3/1M, output: ~$15/1M for Claude Sonnet equivalent)
+    let cost_str = if frontier {
+        let cost_usd = (tokens_in as f64 * 3.0 + tokens_out as f64 * 15.0) / 1_000_000.0;
+        if cost_usd >= 0.01 {
+            format!(" · ${:.2}", cost_usd)
+        } else {
+            " · <$0.01".to_string()
+        }
+    } else {
+        String::new()
+    };
+
+    eprintln!(
+        "  {} {} · {} · ↑{} ↓{} · {}{}",
+        style("◈").cyan(),
+        style(model_actual).dim(),
+        rig_color_fn(rig_indicator),
+        style(tokens_in).dim(),
+        style(tokens_out).dim(),
+        style(&latency).dim(),
+        style(&cost_str).dim(),
+    );
+}
+
+/// ARCCODE.20 — Tool activity panel.
+/// When ARCCODE_PANEL=1 is set, prints a compact sidebar after each turn
+/// showing tool calls, files changed, and shell commands run.
+/// Simulates a split-pane view using box-drawing characters on stderr.
+#[allow(dead_code)]
+pub fn display_tool_panel(tool_calls: &[(String, String)]) {
+    if std::env::var("ARCCODE_PANEL").unwrap_or_default() != "1" {
+        return;
+    }
+    if tool_calls.is_empty() {
+        return;
+    }
+    let width = console::Term::stdout()
+        .size_checked()
+        .map(|(_, cols)| cols as usize)
+        .unwrap_or(80)
+        .min(80);
+    let panel_width = (width / 3).clamp(28, 40);
+    let label = " ◈ Tool Activity ";
+    let border_top = format!(
+        "  ╭{}{}╮",
+        label,
+        "─".repeat(panel_width.saturating_sub(label.len() + 4))
+    );
+    eprintln!("{}", style(&border_top).dim());
+    for (tool, detail) in tool_calls.iter().take(12) {
+        let icon = match tool.as_str() {
+            t if t.contains("shell") => "⚙",
+            t if t.contains("write") || t.contains("edit") => "✎",
+            t if t.contains("read") => "▸",
+            t if t.contains("brain") || t.contains("memory") => "◈",
+            t if t.contains("web") || t.contains("search") => "⌕",
+            _ => "·",
+        };
+        let max_chars = panel_width.saturating_sub(7);
+        let short = if detail.chars().count() > max_chars {
+            let truncated: String = detail.chars().take(max_chars).collect();
+            format!("{}…", truncated)
+        } else {
+            detail.clone()
+        };
+        eprintln!(
+            "  {} {} {}",
+            style("│").dim(),
+            style(format!("{} {}", icon, short)).dim(),
+            style("│").dim()
+        );
+    }
+    if tool_calls.len() > 12 {
+        eprintln!(
+            "  {} {} more… {}",
+            style("│").dim(),
+            tool_calls.len() - 12,
+            style("│").dim()
+        );
+    }
+    eprintln!(
+        "  {}",
+        style(format!("╰{}╯", "─".repeat(panel_width.saturating_sub(2)))).dim()
+    );
+}
+
 fn set_terminal_title() {
     if !std::io::stdout().is_terminal() {
         return;
@@ -1767,6 +1875,44 @@ fn update_recent_lines(
         .map(String::as_str)
         .collect::<Vec<_>>()
         .join("\n  ")
+}
+
+/// Write a single routing audit entry to ~/.config/arccode/routing-log.jsonl.
+/// Best-effort: errors are silently ignored to avoid disrupting the session.
+pub fn append_routing_log(
+    session_id: &str,
+    model_requested: &str,
+    model_actual: &str,
+    tokens_in: i64,
+    tokens_out: i64,
+    latency_ms: u64,
+) {
+    use goose::config::paths::Paths;
+    use std::io::Write;
+
+    let log_path = Paths::data_dir().join("routing-log.jsonl");
+    let _ = std::fs::create_dir_all(log_path.parent().unwrap_or(&log_path));
+
+    let ts = chrono::Utc::now().to_rfc3339();
+    let frontier = !model_actual.starts_with("arcrig");
+    let entry = format!(
+        "{{\"ts\":\"{ts}\",\"session\":\"{session}\",\"model_requested\":\"{req}\",\"model_actual\":\"{act}\",\"tokens_in\":{tin},\"tokens_out\":{tout},\"latency_ms\":{lat},\"frontier\":{fr}}}\n",
+        ts = ts,
+        session = session_id,
+        req = model_requested,
+        act = model_actual,
+        tin = tokens_in,
+        tout = tokens_out,
+        lat = latency_ms,
+        fr = frontier,
+    );
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&log_path)
+    {
+        let _ = file.write_all(entry.as_bytes());
+    }
 }
 
 #[cfg(test)]

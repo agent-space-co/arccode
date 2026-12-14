@@ -57,6 +57,7 @@ use goose::conversation::message::{
 };
 use goose::providers::inventory::ProviderInventoryService;
 use goose::session::SessionManager;
+use rmcp::model::Role;
 use rustyline::EditMode;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -591,9 +592,39 @@ impl CliSession {
         self.ensure_extensions_loaded(interactive).await?;
         let cancel_token = cancel_token.clone();
         self.push_message(message);
-        self.process_agent_response(interactive, cancel_token)
-            .await?;
-        Ok(())
+        // ARCCODE.70: retry transient errors with exponential backoff
+        let mut attempts = 0u32;
+        let max_attempts = 3u32;
+        loop {
+            let result = self
+                .process_agent_response(interactive, cancel_token.clone())
+                .await;
+            match &result {
+                Err(e) if attempts < max_attempts - 1 && is_transient_error(e) => {
+                    attempts += 1;
+                    let backoff = std::time::Duration::from_secs(2u64.pow(attempts));
+                    if interactive {
+                        eprintln!(
+                            "  ◈ transient error — retrying in {}s (attempt {}/{})",
+                            backoff.as_secs(),
+                            attempts + 1,
+                            max_attempts
+                        );
+                    }
+                    // Remove the failed assistant message so we don't double-send
+                    if self
+                        .messages
+                        .last()
+                        .map(|m| m.role == Role::Assistant)
+                        .unwrap_or(false)
+                    {
+                        self.messages.pop();
+                    }
+                    tokio::time::sleep(backoff).await;
+                }
+                _ => return result,
+            }
+        }
     }
 
     /// Start an interactive session, optionally with an initial message
@@ -1607,6 +1638,27 @@ impl CliSession {
                     }
                     break;
                 }
+            }
+        }
+
+        // Write routing audit entry and show per-turn status line
+        if let Some(ref usage) = last_usage {
+            let configured_model = Config::global().get_goose_model().unwrap_or_default();
+            output::append_routing_log(
+                &self.session_id,
+                &configured_model,
+                &usage.model,
+                usage.usage.input_tokens.unwrap_or(0),
+                usage.usage.output_tokens.unwrap_or(0),
+                run_started.elapsed().as_millis() as u64,
+            );
+            if interactive && !is_json_mode && !is_stream_json_mode {
+                output::display_turn_status(
+                    &usage.model,
+                    usage.usage.input_tokens.unwrap_or(0),
+                    usage.usage.output_tokens.unwrap_or(0),
+                    run_started.elapsed().as_millis() as u64,
+                );
             }
         }
 
@@ -2723,6 +2775,20 @@ fn log_tool_metrics(message: &Message, messages: &Conversation) {
 }
 
 /// Handle and display an agent error
+/// ARCCODE.70: detect transient provider errors that are worth retrying.
+fn is_transient_error(e: &anyhow::Error) -> bool {
+    let msg = e.to_string().to_lowercase();
+    msg.contains("502")
+        || msg.contains("503")
+        || msg.contains("504")
+        || msg.contains("aborted")
+        || msg.contains("connection reset")
+        || msg.contains("connection refused")
+        || msg.contains("timed out")
+        || msg.contains("all stream candidates failed")
+        || msg.contains("this operation was aborted")
+}
+
 fn handle_agent_error(e: &anyhow::Error, is_stream_json_mode: bool) {
     let error_msg = e.to_string();
 

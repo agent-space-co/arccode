@@ -351,6 +351,85 @@ fn handle_slash_command(input: &str) -> Option<InputResult> {
                 Some(InputResult::Edit(Some(prefill.to_string())))
             }
         }
+        // ARCCODE.18 — ArcGrid slash commands
+        "/brain" | "/brain search" => {
+            println!("  Usage: /brain <query>  — search the Grid brain");
+            Some(InputResult::Retry)
+        }
+        s if s.starts_with("/brain ") => {
+            let query = s.strip_prefix("/brain ").unwrap_or("").trim();
+            Some(InputResult::Message(format!(
+                "Search the brain using grid-brain__search_memories with query \"{query}\" and summarize what you find."
+            )))
+        }
+        "/rigs" => {
+            println!("  Fetching rig status from ArcRouter...");
+            let host = std::env::var("OPENAI_HOST")
+                .unwrap_or_else(|_| "https://arcrouter.arc-grid.com".into());
+            let key = std::env::var("OPENAI_API_KEY").unwrap_or_default();
+            let output = std::process::Command::new("curl")
+                .args([
+                    "-sf",
+                    "--max-time",
+                    "5",
+                    &format!("{host}/readyz"),
+                    "-H",
+                    &format!("Authorization: Bearer {key}"),
+                ])
+                .output();
+            match output {
+                Ok(o) if o.status.success() => {
+                    let body = String::from_utf8_lossy(&o.stdout);
+                    if let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) {
+                        if let Some(vram) = v.get("vram").and_then(|v| v.as_object()) {
+                            for (rig, models) in vram {
+                                let model_list = models
+                                    .as_array()
+                                    .map(|m| {
+                                        m.iter()
+                                            .filter_map(|v| v.as_str())
+                                            .collect::<Vec<_>>()
+                                            .join(", ")
+                                    })
+                                    .unwrap_or_default();
+                                let status = if model_list.is_empty() {
+                                    "idle"
+                                } else {
+                                    &model_list
+                                };
+                                println!("    {} — {}", rig, status);
+                            }
+                        }
+                    } else {
+                        println!("    {}", body.trim());
+                    }
+                }
+                _ => println!("    Could not reach ArcRouter"),
+            }
+            Some(InputResult::Retry)
+        }
+        "/recipe" | "/recipes" => {
+            let recipe_dir = std::env::var("HOME")
+                .map(|h| std::path::PathBuf::from(h).join(".config/arccode/recipes"))
+                .unwrap_or_default();
+            println!("  Recipes in {}:", recipe_dir.display());
+            if let Ok(entries) = std::fs::read_dir(&recipe_dir) {
+                for entry in entries.flatten() {
+                    if entry.path().extension().and_then(|e| e.to_str()) == Some("yaml") {
+                        println!("    {}", entry.file_name().to_string_lossy());
+                    }
+                }
+            } else {
+                println!("    (no recipes installed — run: bash scripts/arccode/setup-prompts.sh)");
+            }
+            Some(InputResult::Retry)
+        }
+        s if s.starts_with("/recipe ") => {
+            let name = s.strip_prefix("/recipe ").unwrap_or("").trim();
+            Some(InputResult::Message(format!(
+                "Load and run the recipe named {name} from ~/.config/arccode/recipes/"
+            )))
+        }
         _ => None,
     }
 }
@@ -771,9 +850,10 @@ mod tests {
     }
 
     #[test]
-    fn recipe_command_is_not_builtin() {
-        assert!(handle_slash_command("/recipe").is_none());
-        assert!(handle_slash_command("/recipe recipe.yaml").is_none());
+    fn recipe_command_is_handled() {
+        // /recipe and /recipes are handled by ARCCODE.18 ArcGrid slash commands
+        assert!(handle_slash_command("/recipe").is_some());
+        assert!(handle_slash_command("/recipes").is_some());
     }
 
     // --- should_use_editor_always tests ---
