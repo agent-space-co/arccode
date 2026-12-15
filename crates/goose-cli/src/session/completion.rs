@@ -248,6 +248,7 @@ impl GooseCompleter {
             "/brain".to_string(),
             "/rigs".to_string(),
             "/recipe".to_string(),
+            "/voice".to_string(),
             "/recipes".to_string(),
             "/clear".to_string(),
             "/compact".to_string(),

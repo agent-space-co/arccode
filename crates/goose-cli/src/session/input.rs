@@ -430,7 +430,81 @@ fn handle_slash_command(input: &str) -> Option<InputResult> {
                 "Load and run the recipe named {name} from ~/.config/arccode/recipes/"
             )))
         }
+        // ARCCODE.72 — voice prompt via Whisper on Brains
+        "/voice" => {
+            Some(InputResult::Message(record_voice_prompt(8)))
+        }
+        s if s.starts_with("/voice ") => {
+            let secs: u64 = s
+                .strip_prefix("/voice ")
+                .unwrap_or("8")
+                .trim()
+                .parse()
+                .unwrap_or(8);
+            Some(InputResult::Message(record_voice_prompt(secs)))
+        }
         _ => None,
+    }
+}
+
+/// Record microphone audio for `secs` seconds, transcribe via Whisper,
+/// return the transcript as a prompt string (or an error message).
+fn record_voice_prompt(secs: u64) -> String {
+    let whisper_url = std::env::var("WHISPER_URL")
+        .unwrap_or_else(|_| "http://159.223.182.101:8000/v1/audio/transcriptions".into());
+
+    // Write audio to a temp file
+    let tmp = std::env::temp_dir().join(format!("arccode_voice_{}.wav", std::process::id()));
+    println!("  ◈ recording {}s — speak now...", secs);
+
+    let record = std::process::Command::new("sox")
+        .args([
+            "-d",
+            "-r", "16000",
+            "-c", "1",
+            "-b", "16",
+            tmp.to_str().unwrap_or("/tmp/arccode_voice.wav"),
+            "trim", "0", &secs.to_string(),
+        ])
+        .stderr(std::process::Stdio::null())
+        .status();
+
+    if record.map(|s| !s.success()).unwrap_or(true) {
+        return "ERROR: voice recording failed — is sox installed? (sudo apt install sox)".into();
+    }
+
+    println!("  ◈ transcribing...");
+
+    let output = std::process::Command::new("curl")
+        .args([
+            "-sf",
+            "-X", "POST",
+            &whisper_url,
+            "--form-string", "model=whisper-1",
+            "-F", &format!("file=@{};type=audio/wav", tmp.display()),
+        ])
+        .output();
+
+    let _ = std::fs::remove_file(&tmp);
+
+    match output {
+        Ok(o) if o.status.success() => {
+            let json: serde_json::Value =
+                serde_json::from_slice(&o.stdout).unwrap_or_default();
+            let text = json
+                .get("text")
+                .and_then(|t| t.as_str())
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            if text.is_empty() {
+                "ERROR: Whisper returned empty transcript".into()
+            } else {
+                println!("  ◈ you said: {}", text);
+                text
+            }
+        }
+        _ => "ERROR: Whisper transcription request failed".into(),
     }
 }
 
