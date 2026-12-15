@@ -598,10 +598,20 @@ impl CliSession {
         let cancel_token = cancel_token.clone();
         // Push user message to Surface
         if let Some(ref surface) = self.surface {
-            let text = message.content.iter().find_map(|c| {
-                if let goose::message::MessageContent::Text(t) = c { Some(t.text.clone()) } else { None }
-            }).unwrap_or_default();
-            surface.push_event("message.user", serde_json::json!({ "text": text })).await;
+            let text = message
+                .content
+                .iter()
+                .find_map(|c| {
+                    if let MessageContent::Text(t) = c {
+                        Some(t.text.clone())
+                    } else {
+                        None
+                    }
+                })
+                .unwrap_or_default();
+            surface
+                .push_event("message.user", serde_json::json!({ "text": text }))
+                .await;
         }
         self.push_message(message);
         // ARCCODE.70: retry transient errors with exponential backoff
@@ -688,10 +698,14 @@ impl CliSession {
             .and_then(|p| p.to_str().map(|s| s.to_string()));
         match SurfaceSession::create(config, &self.session_id, &model, workspace_ref).await {
             Ok(s) => {
-                s.push_event("session.created", serde_json::json!({
-                    "arccode_session_id": &self.session_id,
-                    "model": model,
-                })).await;
+                s.push_event(
+                    "session.created",
+                    serde_json::json!({
+                        "arccode_session_id": &self.session_id,
+                        "model": model,
+                    }),
+                )
+                .await;
                 self.surface = Some(s);
             }
             Err(e) => {
