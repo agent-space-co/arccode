@@ -10,6 +10,8 @@ pub mod streaming_buffer;
 mod task_execution_display;
 mod thinking;
 
+use crate::surface::{SurfaceConfig, SurfaceSession};
+
 use crate::session::program_status::{BlockedKind, ProgramStatus};
 use crate::session::task_execution_display::{
     format_task_execution_notification, TASK_EXECUTION_NOTIFICATION_TYPE,
@@ -268,6 +270,8 @@ pub struct CliSession {
     /// gate.
     extension_loading: Option<AbortOnDropHandle<Result<Vec<ExtensionFailure>>>>,
     loading_announced: bool,
+    /// Surface arc_session handle — Some when SURFACE_URL + SURFACE_TOKEN are set.
+    surface: Option<SurfaceSession>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -352,6 +356,7 @@ impl CliSession {
             stats,
             extension_loading,
             loading_announced: false,
+            surface: None,
         }
     }
 
@@ -591,6 +596,23 @@ impl CliSession {
     ) -> Result<()> {
         self.ensure_extensions_loaded(interactive).await?;
         let cancel_token = cancel_token.clone();
+        // Push user message to Surface
+        if let Some(ref surface) = self.surface {
+            let text = message
+                .content
+                .iter()
+                .find_map(|c| {
+                    if let MessageContent::Text(t) = c {
+                        Some(t.text.clone())
+                    } else {
+                        None
+                    }
+                })
+                .unwrap_or_default();
+            surface
+                .push_event("message.user", serde_json::json!({ "text": text }))
+                .await;
+        }
         self.push_message(message);
         // ARCCODE.70: retry transient errors with exponential backoff
         let mut attempts = 0u32;
@@ -635,11 +657,19 @@ impl CliSession {
         }
         program_status::enable(self.output_format == "text");
 
+        // Register with Surface if configured
+        self.surface_connect().await;
+
         let result = self.run_interactive(prompt).await;
 
         self.services
             .emit_hook(goose::hooks::HookEvent::SessionEnd, &self.session_id)
             .await;
+
+        // Close Surface session
+        if let Some(ref surface) = self.surface {
+            surface.close().await;
+        }
 
         if result.is_ok() {
             program_status::report(ProgramStatus::Clear, None);
@@ -654,6 +684,35 @@ impl CliSession {
         program_status::disable();
 
         result
+    }
+
+    async fn surface_connect(&mut self) {
+        let Some(config) = SurfaceConfig::from_env() else {
+            return;
+        };
+        let model = std::env::var("ARCCODE_MODEL")
+            .or_else(|_| std::env::var("GOOSE_MODEL"))
+            .unwrap_or_else(|_| "analysis".to_string());
+        let workspace_ref = std::env::current_dir()
+            .ok()
+            .and_then(|p| p.to_str().map(|s| s.to_string()));
+        match SurfaceSession::create(config, &self.session_id, &model, workspace_ref).await {
+            Ok(s) => {
+                s.push_event(
+                    "session.created",
+                    serde_json::json!({
+                        "arccode_session_id": &self.session_id,
+                        "model": model,
+                    }),
+                )
+                .await;
+                self.surface = Some(s);
+            }
+            Err(e) => {
+                // Non-fatal: log and continue without Surface integration
+                eprintln!("  surface: {e}");
+            }
+        }
     }
 
     async fn run_interactive(&mut self, prompt: Option<String>) -> Result<()> {
