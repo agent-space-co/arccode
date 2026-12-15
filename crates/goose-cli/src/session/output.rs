@@ -1610,8 +1610,43 @@ pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, 
         String::new()
     };
 
+    // ARCCODE.78 — git branch + dirty indicator + open PR number
+    let git_context = {
+        let branch = std::process::Command::new("git")
+            .args(["branch", "--show-current"])
+            .output()
+            .ok()
+            .and_then(|o| String::from_utf8(o.stdout).ok())
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty());
+
+        let dirty = std::process::Command::new("git")
+            .args(["status", "--short"])
+            .output()
+            .ok()
+            .map(|o| !o.stdout.is_empty())
+            .unwrap_or(false);
+
+        let pr = std::process::Command::new("gh")
+            .args(["pr", "view", "--json", "number", "--jq", ".number"])
+            .output()
+            .ok()
+            .and_then(|o| String::from_utf8(o.stdout).ok())
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty() && s != "null");
+
+        match branch {
+            Some(b) => {
+                let dirty_flag = if dirty { "*" } else { "" };
+                let pr_flag = pr.map(|n| format!(" PR#{n}")).unwrap_or_default();
+                format!(" · {b}{dirty_flag}{pr_flag}")
+            }
+            None => String::new(),
+        }
+    };
+
     eprintln!(
-        "  {} {} · {} · ↑{} ↓{} · {}{}",
+        "  {} {} · {} · ↑{} ↓{} · {}{}{}",
         style("◈").cyan(),
         style(model_actual).dim(),
         rig_color_fn(rig_indicator),
@@ -1619,6 +1654,7 @@ pub fn display_turn_status(model_actual: &str, tokens_in: i64, tokens_out: i64, 
         style(tokens_out).dim(),
         style(&latency).dim(),
         style(&cost_str).dim(),
+        style(&git_context).dim(),
     );
 }
 

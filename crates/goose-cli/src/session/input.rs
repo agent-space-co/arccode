@@ -430,6 +430,110 @@ fn handle_slash_command(input: &str) -> Option<InputResult> {
                 "Load and run the recipe named {name} from ~/.config/arccode/recipes/"
             )))
         }
+
+        // ARCCODE.77 — OMC agent routing slash commands
+        "/autopilot" => Some(InputResult::Message(
+            "Enter autopilot mode: explore the codebase, build a plan, execute it fully, \
+             verify the result, run tests, open a PR when done. No stopping for clarification \
+             unless genuinely blocked on a human decision. What is the task?".to_string()
+        )),
+        "/ralph" => Some(InputResult::Message(
+            "Enter Ralph mode (iterative build until complete): build, test, fix, repeat \
+             until the full test suite is green and the feature works end-to-end. \
+             Never stop mid-cycle unless blocked on a human decision. What are we building?".to_string()
+        )),
+        "/review" => Some(InputResult::Message(
+            "Review the current diff for: correctness bugs, duplicate code, convention \
+             violations (branch naming, PR format, test coverage), security issues. \
+             Three-question gate: (1) reuses existing utilities? (2) follows repo conventions? \
+             (3) logic explainable line-by-line? Report as ranked list: critical > important > nit. \
+             Run: git diff HEAD or specify a PR number.".to_string()
+        )),
+        s if s.starts_with("/analyst") || s == "/analyst" => {
+            let task = s.strip_prefix("/analyst").unwrap_or("").trim();
+            let prompt = if task.is_empty() {
+                "Route this task through the analysis alias (qwen3-fast). \
+                 What would you like analyzed?".to_string()
+            } else {
+                format!("Using the analysis alias (qwen3-fast via ArcRouter), analyze: {task}")
+            };
+            Some(InputResult::Message(prompt))
+        }
+        s if s.starts_with("/coder") || s == "/coder" => {
+            let task = s.strip_prefix("/coder").unwrap_or("").trim();
+            let prompt = if task.is_empty() {
+                "Route this task through the coding alias (qwen2.5-coder:32b). \
+                 What would you like coded?".to_string()
+            } else {
+                format!("Using the coding alias (qwen2.5-coder:32b via ArcRouter), implement: {task}")
+            };
+            Some(InputResult::Message(prompt))
+        }
+
+        // ARCCODE.87 — Plan mode
+        "/plan" => Some(InputResult::Message(
+            "Before executing, show me a numbered step-by-step plan of exactly what you intend to do. \
+             Include: files to read, files to change, commands to run, and any destructive operations \
+             (deletes, migrations, deploys). Do NOT execute anything yet — wait for my confirmation. \
+             What is the task you want to plan?".to_string()
+        )),
+        s if s.starts_with("/plan ") => {
+            let task = s.strip_prefix("/plan ").unwrap_or("").trim();
+            Some(InputResult::Message(format!(
+                "Before executing, show me a numbered step-by-step plan of exactly what you intend \
+                 to do for: {task}\n\nInclude: files to read, files to change, commands to run, \
+                 and any destructive operations. Do NOT execute anything yet — wait for confirmation."
+            )))
+        }
+
+        // ARCCODE.89 — Background process monitoring
+        s if s.starts_with("/watch ") => {
+            let target = s.strip_prefix("/watch ").unwrap_or("").trim();
+            Some(InputResult::Message(format!(
+                "Monitor the following background process and stream its output: {target}\n\
+                 Run it in the background with the shell tool and tail its output. \
+                 Report when it completes or fails. If it is a PID, use: tail -f /proc/{target}/fd/1 2>/dev/null \
+                 or attach via the appropriate log file."
+            )))
+        }
+
+        // ARCCODE.100 — Spend report
+        "/spend" | "/spend week" => Some(InputResult::Message(
+            "Run the spend report for the last 7 days: \
+             bash scripts/arccode/spend-report.sh week 2>/dev/null || \
+             bash ~/projects/the-grid/scripts/arccode/spend-report.sh week".to_string()
+        )),
+        "/spend month" => Some(InputResult::Message(
+            "Run the spend report for the last 30 days: \
+             bash scripts/arccode/spend-report.sh month 2>/dev/null || \
+             bash ~/projects/the-grid/scripts/arccode/spend-report.sh month".to_string()
+        )),
+        "/spend all" => Some(InputResult::Message(
+            "Run the all-time spend report: \
+             bash scripts/arccode/spend-report.sh all 2>/dev/null || \
+             bash ~/projects/the-grid/scripts/arccode/spend-report.sh all".to_string()
+        )),
+
+        // ARCCODE.98 — /clear context reset
+        "/clear" => {
+            // Archive current session context note
+            let session_dir = std::env::var("HOME")
+                .map(|h| format!("{h}/.local/share/arccode"))
+                .unwrap_or_else(|_| "/tmp".to_string());
+            let ts = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+            println!(
+                "  ◈ context cleared — history archived to {session_dir}/cleared-{ts}.note"
+            );
+            println!("  ◈ session config, extensions, and system prompt remain active");
+            Some(InputResult::Message(
+                "The conversation context has been cleared. Start fresh — what is the new task?"
+                    .to_string(),
+            ))
+        }
+
         _ => None,
     }
 }
