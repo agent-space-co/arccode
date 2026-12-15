@@ -470,6 +470,48 @@ impl HookManager {
     }
 
     /// Returns true if any rule is registered for `event`.
+    /// ARCCODE.79 — Merge hooks from `.arccode/hooks.yaml` in the project directory.
+    /// Supports the same JSON hook schema as plugin hooks.json, but in YAML and project-local.
+    pub fn load_project_hooks(&mut self, project_root: &Path) {
+        let yaml_path = project_root.join(".arccode").join("hooks.yaml");
+        if !yaml_path.is_file() {
+            return;
+        }
+        let Ok(text) = std::fs::read_to_string(&yaml_path) else {
+            return;
+        };
+        // Convert YAML → JSON text, write to a temp file, reuse existing loader.
+        let Ok(val) = serde_yaml::from_str::<serde_json::Value>(&text) else {
+            warn!(path = %yaml_path.display(), "Failed to parse .arccode/hooks.yaml; skipping");
+            return;
+        };
+        let Ok(json_text) = serde_json::to_string(&val) else {
+            return;
+        };
+        let tmp = std::env::temp_dir().join("arccode-project-hooks.json");
+        if std::fs::write(&tmp, &json_text).is_err() {
+            return;
+        }
+        match load_hooks_file(&tmp, "project", project_root) {
+            Ok(loaded) => {
+                let rules = Arc::make_mut(&mut self.rules);
+                let mut total = 0usize;
+                for (event, event_rules) in loaded {
+                    total += event_rules.len();
+                    rules.entry(event).or_default().extend(event_rules);
+                }
+                if total > 0 {
+                    info!(
+                        rule_count = total,
+                        "Loaded project hooks from .arccode/hooks.yaml"
+                    );
+                }
+            }
+            Err(err) => warn!(error = %err, "Failed to load project hooks"),
+        }
+        let _ = std::fs::remove_file(&tmp);
+    }
+
     pub fn has_hooks(&self, event: HookEvent) -> bool {
         self.rules.get(&event).is_some_and(|r| !r.is_empty())
     }

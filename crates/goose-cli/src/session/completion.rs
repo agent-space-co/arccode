@@ -244,13 +244,30 @@ impl GooseCompleter {
             "/mode".to_string(),
             "/model".to_string(),
             "/new".to_string(),
-            // ARCCODE.19 — ArcGrid commands
+            // ARCCODE.19 + ARCCODE.77-100 — ArcGrid commands
             "/brain".to_string(),
             "/rigs".to_string(),
             "/recipe".to_string(),
             "/recipes".to_string(),
             "/clear".to_string(),
             "/compact".to_string(),
+            "/voice".to_string(),
+            "/autopilot".to_string(),
+            "/ralph".to_string(),
+            "/review".to_string(),
+            "/analyst".to_string(),
+            "/coder".to_string(),
+            "/plan".to_string(),
+            "/watch".to_string(),
+            "/spend".to_string(),
+            "/fanout".to_string(),
+            "/vision".to_string(),
+            "/image".to_string(),
+            "/fetch".to_string(),
+            "/webfetch".to_string(),
+            "/bestrig".to_string(),
+            "/rig".to_string(),
+            "/noema".to_string(),
         ];
         commands.extend(
             list_commands()

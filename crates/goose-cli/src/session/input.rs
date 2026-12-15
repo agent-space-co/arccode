@@ -430,6 +430,94 @@ fn handle_slash_command(input: &str) -> Option<InputResult> {
                 "Load and run the recipe named {name} from ~/.config/arccode/recipes/"
             )))
         }
+
+        // ARCCODE.86 — ArcFlow fan-out
+        s if s.starts_with("/fanout ") => {
+            let task = s.strip_prefix("/fanout ").unwrap_or("").trim();
+            Some(InputResult::Message(format!(
+                "Fan this task out to ArcFlow for parallel multi-agent execution: {task}\n\n\
+                 Steps:\n\
+                 1. Decompose the task into independent parallel subtasks\n\
+                 2. For each subtask, call the ArcFlow trigger endpoint:\n\
+                    curl -sf -X POST https://surface.arc-grid.com/api/arcflow/trigger \\\n\
+                      -H 'Authorization: Bearer $SURFACE_TOKEN' \\\n\
+                      -H 'Content-Type: application/json' \\\n\
+                      -d '{{\"task\": \"<subtask>\", \"parent_session\": \"{}\"}}'  \n\
+                 3. Poll for results and aggregate when all subtasks complete\n\
+                 Decompose the task now and show the subtask list before triggering.",
+                 std::env::var("ARCCODE_SESSION_ID").unwrap_or_else(|_| "current".to_string())
+            )))
+        }
+
+        // ARCCODE.88 — Vision/multimodal input
+        s if s.starts_with("/vision ") || s.starts_with("/image ") => {
+            let path = s
+                .strip_prefix("/vision ")
+                .or_else(|| s.strip_prefix("/image "))
+                .unwrap_or("")
+                .trim();
+            if path.is_empty() {
+                Some(InputResult::Message(
+                    "Usage: /vision <path-to-image> [optional question]\n\
+                     Paste a local image path or URL and I will describe or analyze it.".to_string()
+                ))
+            } else {
+                Some(InputResult::Message(format!(
+                    "Analyze the image at: {path}\n\
+                     Use the shell tool to encode it: \
+                     base64 -w 0 {path} 2>/dev/null and include in your next response. \
+                     If the model supports vision natively, describe what you see in full detail."
+                )))
+            }
+        }
+
+        // ARCCODE.90 — Web fetch verification helper
+        "/webfetch" | "/fetch" => {
+            Some(InputResult::Message(
+                "Web fetch is available via the web-search or developer extension. \
+                 To fetch a URL: use the fetch or web tool with the target URL. \
+                 To search the web: use web_search with your query.".to_string()
+            ))
+        }
+        s if s.starts_with("/fetch ") || s.starts_with("/webfetch ") => {
+            let url = s
+                .strip_prefix("/fetch ")
+                .or_else(|| s.strip_prefix("/webfetch "))
+                .unwrap_or("")
+                .trim();
+            Some(InputResult::Message(format!(
+                "Fetch the content at this URL and summarize it: {url}"
+            )))
+        }
+
+        // ARCCODE.92 — Rig-aware dynamic model selection
+        "/bestrig" | "/rig" => {
+            Some(InputResult::Message(
+                "Check ArcRouter health and switch to the best available rig:\n\
+                 curl -sf https://arcrouter.arc-grid.com/readyz \\\n\
+                   -H 'Authorization: Bearer $OPENAI_API_KEY' | \\\n\
+                   python3 -c \"import json,sys; d=json.load(sys.stdin); \\\n\
+                   healthy=[r for r in d.get('health',[]) if not r.get('degraded',True)]; \\\n\
+                   print('Best rig:', healthy[0]['id'] if healthy else 'frontier fallback')\"\n\
+                 Then tell me which rig is healthy and what alias to use for optimal routing.".to_string()
+            ))
+        }
+
+        // ARCCODE.96 — Noema graduation check
+        "/noema" | "/noema status" => {
+            Some(InputResult::Message(
+                "Check Noema model graduation status:\n\
+                 1. List available Noema checkpoints: ls ~/projects/the-grid/noema/ 2>/dev/null\n\
+                 2. Check ArcRouter aliases for any noema-* entries: \
+                    curl -sf https://arcrouter.arc-grid.com/readyz \
+                    -H 'Authorization: Bearer $OPENAI_API_KEY' | python3 -c \
+                    \"import json,sys; d=json.load(sys.stdin); \
+                    [print(h['id']) for h in d.get('health',[]) if 'noema' in h['id']]\"\n\
+                 3. If a checkpoint has passed eval threshold, register it as a new ArcRouter alias \
+                    in the brain repo descriptor config.".to_string()
+            ))
+        }
+
         _ => None,
     }
 }
