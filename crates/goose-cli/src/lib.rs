@@ -12,6 +12,7 @@ pub mod logging;
 pub mod recipes;
 pub mod session;
 pub mod signal;
+pub mod surface;
 
 // Re-export commonly used types
 pub use cli::Cli;
